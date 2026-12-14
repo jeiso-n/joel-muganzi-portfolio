@@ -19,6 +19,9 @@ export interface CreativeWorkflowItem {
   name: string;
   badge: string;
   repositoryUrl: string;
+  previewImageUrl?: string;
+  previewImageAlt?: string;
+  previewCaption?: string;
   summary: string;
   clarification: string;
   stages: { step: string; title: string; detail: string }[];
@@ -54,7 +57,7 @@ export const WEBSITE_SHOWCASE: WebsiteShowcaseItem[] = [
     category: 'Construction & Home Designs Website',
     liveUrl: 'https://enjocontructions.netlify.app/',
     repositoryUrl: 'https://github.com/jeiso-n/enjo_constructions',
-    previewImageUrl: './previews/enjo-constructions.png',
+    previewImageUrl: './previews/enjo-constructions.webp',
     previewImageAlt:
       'Homepage preview of Enjo Constructions showing Ugandan home designs, floor plans, and construction tips navigation',
     description:
@@ -72,7 +75,7 @@ export const WEBSITE_SHOWCASE: WebsiteShowcaseItem[] = [
       accent: '#f0a352',
       secondary: '#38d9a9',
       badge: 'WEBSITES & DIGITAL EXPERIENCES',
-      previewImageUrl: './previews/enjo-constructions.png',
+      previewImageUrl: './previews/enjo-constructions.webp',
       facts: [
         { label: 'FOCUS', value: 'Home Floor Plans' },
         { label: 'SECTIONS', value: 'Plans, Blog, Quote' },
@@ -91,7 +94,7 @@ export const WEBSITE_SHOWCASE: WebsiteShowcaseItem[] = [
     category: 'Floral, Décor & Gift Hampers Website',
     liveUrl: 'https://jeiso-n.github.io/vee-creations/',
     repositoryUrl: 'https://github.com/jeiso-n/vee-creations',
-    previewImageUrl: './previews/vee-creations.png',
+    previewImageUrl: './previews/vee-creations.webp',
     previewImageAlt:
       'Homepage preview of Vee Creations Kampala floral, handcrafted décor, and bespoke gift hampers studio',
     description:
@@ -109,7 +112,7 @@ export const WEBSITE_SHOWCASE: WebsiteShowcaseItem[] = [
       accent: '#f0a352',
       secondary: '#e8795e',
       badge: 'WEBSITES & DIGITAL EXPERIENCES',
-      previewImageUrl: './previews/vee-creations.png',
+      previewImageUrl: './previews/vee-creations.webp',
       facts: [
         { label: 'LOCATION', value: 'Kampala Studio' },
         { label: 'SECTIONS', value: 'Services & Reviews' },
@@ -128,7 +131,7 @@ export const WEBSITE_SHOWCASE: WebsiteShowcaseItem[] = [
     category: 'School & Admissions Website',
     liveUrl: 'https://tandtjuniorschool.com/',
     repositoryUrl: null,
-    previewImageUrl: './previews/tt-junior-school.png',
+    previewImageUrl: './previews/tt-junior-school.webp',
     previewImageAlt:
       'Homepage preview of T & T Nursery and Junior School in Kasenge, Wakiso, Uganda',
     description:
@@ -146,7 +149,7 @@ export const WEBSITE_SHOWCASE: WebsiteShowcaseItem[] = [
       accent: '#6384ff',
       secondary: '#f0a352',
       badge: 'WEBSITES & DIGITAL EXPERIENCES',
-      previewImageUrl: './previews/tt-junior-school.png',
+      previewImageUrl: './previews/tt-junior-school.webp',
       facts: [
         { label: 'AUDIENCE', value: 'Parents & Families' },
         { label: 'PROGRAMS', value: 'Nursery to P7' },
@@ -169,6 +172,10 @@ export const CREATIVE_WORKFLOWS: CreativeWorkflowItem[] = [
     name: 'BlenderAIStudio',
     badge: 'PRODUCTION WORKFLOW · NOT A STANDALONE APP',
     repositoryUrl: 'https://github.com/jeiso-n/BlenderAIStudio',
+    previewImageUrl: './previews/blender-ai-studio.webp',
+    previewImageAlt:
+      'Blender 5.3 Eevee preview still from the Pole Drift nighttime animation workflow built via BlenderAIStudio',
+    previewCaption: 'Pole Drift — Blender 5.3 Eevee Preview Frame',
     summary:
       'An AI-directed 3D animation production workflow and reference repository built around Blender and coordinated AI agents. Rather than generating black-box AI video, it turns structured creative briefs into real editable .blend scenes and rendered H.264 exports.',
     clarification:
@@ -227,6 +234,7 @@ export const CREATIVE_WORKFLOWS: CreativeWorkflowItem[] = [
       accent: '#e8795e',
       secondary: '#38d9a9',
       badge: 'CREATIVE PRODUCTION WORKFLOW',
+      previewImageUrl: './previews/blender-ai-studio.webp',
       facts: [
         { label: 'ENGINE', value: 'Blender 5.3 + Eevee' },
         { label: 'BRIDGE', value: 'BlendRelay MCP' },

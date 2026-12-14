@@ -52,6 +52,7 @@ export interface ProjectRecord {
   technologies: string[];
   previewImageUrl?: string;
   previewImageAlt?: string;
+  previewCaption?: string;
   repository: {
     url: string | null;
     visibility: 'Public' | 'Private';

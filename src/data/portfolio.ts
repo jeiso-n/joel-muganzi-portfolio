@@ -237,9 +237,10 @@ export const PROJECTS: ProjectRecord[] = [
       'Blender (Reference Asset)',
       'GitHub Pages',
     ],
-    previewImageUrl: './previews/vu-navigator-3d.png',
+    previewImageUrl: './previews/vu-navigator-3d.webp',
     previewImageAlt:
       'Live 3D indoor building view of Victoria University Tower Navigator showing multistorey floor selection and navigation controls',
+    previewCaption: 'Live 3D Campus Interface Preview',
     repository: {
       url: PUBLIC_ENV.navigatorGithubUrl,
       visibility: 'Public',
@@ -253,7 +254,7 @@ export const PROJECTS: ProjectRecord[] = [
       secondary: '#38d9a9',
       badge: 'PRIMARY FEATURE PROJECT // LIVE',
       headline: 'VICTORIA UNIVERSITY NAVIGATOR — 2D + 3D CAMPUS MAP',
-      previewImageUrl: './previews/vu-navigator-3d.png',
+      previewImageUrl: './previews/vu-navigator-3d.webp',
       facts: [
         { label: 'COVERAGE', value: '12 Levels (B2–F9)' },
         { label: 'MAPPED SPACES', value: '138 Rooms & Labs' },
@@ -286,6 +287,10 @@ export const PROJECTS: ProjectRecord[] = [
       'Verified with 109 automated pytest and pytest-qt tests; heuristic visual detection still lets users manually refine uncertain markers.',
     ],
     technologies: ['Python', 'PySide6 (Qt)', 'FFmpeg / FFprobe', 'pytest'],
+    previewImageUrl: './previews/codesound-sync.webp',
+    previewImageAlt:
+      'CodeSound Sync Windows desktop application showing the 4-step Video, Review, Sound, and Export studio interface',
+    previewCaption: 'Windows PySide6 Desktop Interface',
     repository: {
       url: 'https://github.com/jeiso-n/CodeSoundSync',
       visibility: 'Public',
@@ -299,6 +304,7 @@ export const PROJECTS: ProjectRecord[] = [
       secondary: '#6384ff',
       badge: 'DESKTOP MVP // WINDOWS',
       headline: 'CODESOUND SYNC — AUTOMATED TUTORIAL AUDIO',
+      previewImageUrl: './previews/codesound-sync.webp',
       facts: [
         { label: 'WORKFLOW', value: '4-Step Desktop UI' },
         { label: 'AUDIO EXPORT', value: '44.1kHz PCM WAV' },

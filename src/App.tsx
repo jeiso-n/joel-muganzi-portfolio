@@ -24,6 +24,7 @@ import type {
   StationId,
   WorkstationCategory,
 } from './types/workshop';
+import { buildWorkshopHash, parseWorkshopHash } from './utils/workshopHash';
 
 const WorkshopCanvas = lazy(() => import('./components/WorkshopCanvas'));
 
@@ -34,15 +35,30 @@ export function App() {
     soundRef.current = new SoundEngine();
   }
 
+  const initialDeepLink = useMemo(
+    () => (typeof window !== 'undefined' ? parseWorkshopHash(window.location.hash) : null),
+    [],
+  );
+  const startsAtDeepLink = Boolean(initialDeepLink && initialDeepLink.station !== 'overview');
+
   const [use3D, setUse3D] = useState(webglAvailable);
   const [sceneReady, setSceneReady] = useState(!webglAvailable);
   const [loadProgress, setLoadProgress] = useState(webglAvailable ? 24 : 100);
-  const [entered, setEntered] = useState(false);
-  const [skipIntroMotion, setSkipIntroMotion] = useState(false);
+  const [entered, setEntered] = useState(startsAtDeepLink);
+  const [skipIntroMotion, setSkipIntroMotion] = useState(startsAtDeepLink);
 
-  const [activeStation, setActiveStation] = useState<StationId>('overview');
-  const [workstationCategory, setWorkstationCategory] = useState<WorkstationCategory>('software');
-  const [focusAchievements, setFocusAchievements] = useState(false);
+  const [activeStation, setActiveStation] = useState<StationId>(
+    initialDeepLink?.station ?? 'overview',
+  );
+  const [workstationCategory, setWorkstationCategory] = useState<WorkstationCategory>(
+    initialDeepLink?.workstationCategory ?? 'software',
+  );
+  const [focusAchievements, setFocusAchievements] = useState(
+    Boolean(initialDeepLink?.focusAchievements),
+  );
+  const [aboutHashTarget, setAboutHashTarget] = useState<'about' | 'achievements'>(
+    initialDeepLink?.focusAchievements ? 'achievements' : 'about',
+  );
   const [selectedProjectId, setSelectedProjectId] = useState<ProjectKey>(
     'victoria-university-navigator',
   );
@@ -95,24 +111,80 @@ export function App() {
   }, []);
 
   const handleSelectStation = useCallback((station: StationId) => {
+    setAboutHashTarget('about');
     setActiveStation(station);
     setHoveredStation(null);
   }, []);
 
   const handleOpenProjectFromTech = useCallback((projectId: ProjectKey) => {
+    setAboutHashTarget('about');
     setWorkstationCategory('software');
     setSelectedProjectId(projectId);
     setActiveStation('projects');
   }, []);
 
   const handleOpenWorkstationCategory = useCallback((category: WorkstationCategory) => {
+    setAboutHashTarget('about');
     setWorkstationCategory(category);
     setActiveStation('projects');
   }, []);
 
   const handleOpenAchievements = useCallback(() => {
+    setAboutHashTarget('achievements');
     setFocusAchievements(true);
     setActiveStation('about');
+  }, []);
+
+  const currentShareHash = useMemo(
+    () =>
+      buildWorkshopHash(
+        activeStation,
+        workstationCategory,
+        activeStation === 'about' && aboutHashTarget === 'achievements',
+      ),
+    [activeStation, workstationCategory, aboutHashTarget],
+  );
+
+  // Sync URL hash with active workshop station so visitors can copy/share direct section links
+  useEffect(() => {
+    if (!entered || typeof window === 'undefined') return;
+    const nextUrl = currentShareHash
+      ? `${window.location.pathname}${window.location.search}${currentShareHash}`
+      : `${window.location.pathname}${window.location.search}`;
+    if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== nextUrl) {
+      window.history.replaceState(null, '', nextUrl);
+    }
+  }, [entered, currentShareHash]);
+
+  // Respond to manual hash edits or browser navigation
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onHashChange = () => {
+      const target = parseWorkshopHash(window.location.hash);
+      if (!target) {
+        if (window.location.hash === '') {
+          setAboutHashTarget('about');
+          setActiveStation('overview');
+        }
+        return;
+      }
+      setSkipIntroMotion(true);
+      setEntered(true);
+      if (target.workstationCategory) {
+        setWorkstationCategory(target.workstationCategory);
+      }
+      if (target.focusAchievements) {
+        setAboutHashTarget('achievements');
+        setFocusAchievements(true);
+      } else {
+        setAboutHashTarget('about');
+      }
+      setActiveStation(target.station);
+      setHoveredStation(null);
+    };
+
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
   const handleStartExperience = useCallback(() => {
@@ -241,6 +313,7 @@ export function App() {
       {entered && activeStation !== 'overview' && (
         <StationDrawer
           stationId={activeStation}
+          shareHash={currentShareHash}
           onClose={() => handleSelectStation('overview')}
         >
           {activeStation === 'projects' && (

@@ -55,32 +55,49 @@ Includes category filtering, an accessible keyboard-navigable badge detail modal
 ```text
 public/
 ├── favicon.svg
-└── previews/vu-navigator-3d.png    # Captured live 3D preview of Victoria University Navigator
+├── og-preview.jpg                  # 1200×630 Open Graph / Twitter social preview card
+├── badges/                         # 11 extracted transparent developer achievement PNGs
+└── previews/                       # Lightweight WebP previews (VU Navigator, CodeSound Sync, websites, BlenderAIStudio)
 src/
 ├── main.tsx                        # React entrypoint
-├── App.tsx                         # Station state, shortcuts, lazy 3D mount, 2D fallback
+├── App.tsx                         # Station state, URL hash deep-linking, shortcuts, lazy 3D mount, 2D fallback
 ├── config/publicEnv.ts             # VITE_PUBLIC_* loader, HTTP(S) URL & email validation, fallbacks
+├── utils/workshopHash.ts           # Shareable URL hash parser/serializer (#workstation, #websites, #workflows, #achievements, etc.)
 ├── types/workshop.ts               # Shared TypeScript interfaces
-├── data/portfolio.ts               # Verified identity, 5 projects, AI workflow pillars, videos, stack
+├── data/                           # portfolio.ts, expandedWork.ts, youtube.ts, badges.ts
 ├── styles/
 │   ├── tokens.css                  # Design tokens & typography
 │   └── global.css                  # Responsive HUD, editorial drawers, intro & 2D Studio Mode
 ├── experience/
 │   ├── WorkshopExperience.ts       # Three.js renderer, OrbitControls, GSAP camera rig, raycasting
-│   ├── workshopWorld.ts            # Procedural architectural 3D studio & lighting rig
-│   ├── textures.ts                 # Procedural studio textures + live VU Navigator 3D monitor canvas
+│   ├── workshopWorld.ts            # Procedural architectural 3D studio, glowing YouTube sign & 3D badge wall
+│   ├── textures.ts                 # Procedural studio textures + live WebP preview canvas on 3D workstation monitor
 │   ├── shaders.ts                  # Custom GLSL hologram core & rising coffee steam shaders
-│   └── soundEngine.ts              # Zero-asset Web Audio tactile feedback & opt-in ambience
+│   └── soundEngine.ts              # Zero-asset Web Audio chill ambient music & tactile audio feedback
 └── components/
     ├── WorkshopCanvas.tsx          # Lazy-loaded Three.js canvas + spatial hotspot pins
     ├── IntroOverlay.tsx            # Cinematic loading sequence with Start Experience & Skip Intro
-    ├── StudioHud.tsx               # Top controls (Pins, Audio, 2D/3D View) + bottom Station Dock
-    ├── StationDrawer.tsx           # Accessible slide-in editorial panel
+    ├── StudioHud.tsx               # Top controls (Pins, Music, 2D/3D View) + bottom Station Dock
+    ├── StationDrawer.tsx           # Accessible slide-in editorial panel with 1-click Copy Link button
     ├── FallbackStudioView.tsx      # Lightweight 2D Studio Mode (automatic if WebGL unavailable)
-    └── sections/                   # ProjectsSection, AboutSection, TechSection, ContactSection
+    └── sections/                   # ProjectsSection, AboutSection, AchievementsSection, TechSection, YouTubeSection, ContactSection
 e2e/
-└── workshop.spec.ts                # Playwright E2E + URL/env validation verification suite
+└── workshop.spec.ts                # Playwright E2E, hash deep-link & publicEnv validation suite
 ```
+
+## Shareable Deep Links
+
+Visitors and recruiters can open specific workshop stations directly (automatically bypassing the intro curtain) or click **Copy Link** in any open station header:
+
+- `#workstation` — Featured Software Projects (`Victoria University Navigator` first)
+- `#websites` — Websites & Digital Experiences
+- `#workflows` — Creative Production Workflows (`BlenderAIStudio`)
+- `#in-dev` — Currently In Development (`Surgeventa`)
+- `#about` — Field Notebook (Story, Education & Creative Background)
+- `#achievements` — Achievements & Developer Communities (11 badges)
+- `#systems` — Systems Wall (AI-Powered Engineering & Verified Stack)
+- `#youtube` — YouTube Wall Media Station
+- `#contact` — Comms Console & Collaboration Brief
 
 ## Public Environment Configuration
 

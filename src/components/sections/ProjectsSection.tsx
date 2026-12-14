@@ -148,7 +148,7 @@ export function ProjectsSection({
                   className="project-preview-img"
                 />
                 <figcaption className="project-preview-caption">
-                  <span>Live 3D Campus Interface Preview</span>
+                  <span>{activeProject.previewCaption ?? 'Verified Application Preview'}</span>
                   <span>Synced to 3D Workstation Monitor</span>
                 </figcaption>
               </figure>
@@ -384,6 +384,20 @@ export function ProjectsSection({
                 </div>
                 <span className="status-badge status-badge--mvp">Reference Workflow</span>
               </div>
+
+              {workflow.previewImageUrl && (
+                <figure className="project-preview-frame">
+                  <img
+                    src={workflow.previewImageUrl}
+                    alt={workflow.previewImageAlt ?? `${workflow.name} workflow preview`}
+                    className="project-preview-img"
+                  />
+                  <figcaption className="project-preview-caption">
+                    <span>{workflow.previewCaption ?? 'Workflow Render Preview'}</span>
+                    <span>Synced to 3D Workstation Monitor</span>
+                  </figcaption>
+                </figure>
+              )}
 
               <p className="dossier-text">{workflow.summary}</p>
               <p className="meta-note" style={{ color: 'var(--ink-primary)' }}>

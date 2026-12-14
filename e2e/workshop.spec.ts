@@ -4,6 +4,7 @@ import {
   validateEmailAddress,
   validateExternalUrl,
 } from '../src/config/publicEnv';
+import { buildWorkshopHash, parseWorkshopHash } from '../src/utils/workshopHash';
 
 test.describe('Public environment & URL validation', () => {
   test('validates external URLs, emails, and env fallbacks safely', () => {
@@ -33,6 +34,41 @@ test.describe('Public environment & URL validation', () => {
     expect(customEnv.name).toBe('Test Builder');
     expect(customEnv.tiktokUrl).toBe('https://tiktok.com/@custom');
     expect(customEnv.xUrl).toBeNull();
+  });
+
+  test('parses and builds shareable workshop URL hashes reliably', () => {
+    expect(parseWorkshopHash('#workstation')).toEqual({
+      station: 'projects',
+      workstationCategory: 'software',
+    });
+    expect(parseWorkshopHash('#websites')).toEqual({
+      station: 'projects',
+      workstationCategory: 'websites',
+    });
+    expect(parseWorkshopHash('#workflows')).toEqual({
+      station: 'projects',
+      workstationCategory: 'workflows',
+    });
+    expect(parseWorkshopHash('#in-dev')).toEqual({
+      station: 'projects',
+      workstationCategory: 'in-development',
+    });
+    expect(parseWorkshopHash('#achievements')).toEqual({
+      station: 'about',
+      focusAchievements: true,
+    });
+    expect(parseWorkshopHash('#youtube')).toEqual({ station: 'youtube' });
+    expect(parseWorkshopHash('#unknown-section')).toBeNull();
+
+    expect(buildWorkshopHash('overview')).toBe('');
+    expect(buildWorkshopHash('projects', 'software')).toBe('#workstation');
+    expect(buildWorkshopHash('projects', 'websites')).toBe('#websites');
+    expect(buildWorkshopHash('projects', 'workflows')).toBe('#workflows');
+    expect(buildWorkshopHash('projects', 'in-development')).toBe('#in-dev');
+    expect(buildWorkshopHash('about', 'software', true)).toBe('#achievements');
+    expect(buildWorkshopHash('tech')).toBe('#systems');
+    expect(buildWorkshopHash('youtube')).toBe('#youtube');
+    expect(buildWorkshopHash('contact')).toBe('#contact');
   });
 });
 
@@ -109,9 +145,14 @@ test.describe('Joel Muganzi — Digital Workshop Portfolio', () => {
       'https://github.com/jeiso-n/victoria-university-navigator',
     );
 
-    // Inspect remaining 4 projects in order
+    // Inspect remaining 4 projects in order (including CodeSound Sync real desktop WebP preview)
     await projectTabs.nth(1).click();
     await expect(page.getByRole('heading', { name: 'CodeSound Sync' })).toBeVisible();
+    await expect
+      .poll(() =>
+        page.locator('.project-preview-img').evaluate((el: HTMLImageElement) => el.naturalWidth),
+      )
+      .toBeGreaterThan(200);
     await expect(page.getByRole('link', { name: /View Source Code/i })).toHaveAttribute(
       'href',
       'https://github.com/jeiso-n/CodeSoundSync',
@@ -165,10 +206,15 @@ test.describe('Joel Muganzi — Digital Workshop Portfolio', () => {
       'https://tandtjuniorschool.com/',
     );
 
-    // 3c. Creative Production Workflows category (BlenderAIStudio — workflow, not standalone app)
+    // 3c. Creative Production Workflows category (BlenderAIStudio — workflow with real Blender Eevee preview)
     await workstationCats.nth(2).click();
     await expect(page.getByRole('heading', { name: 'BlenderAIStudio' })).toBeVisible();
     await expect(page.getByText(/NOT A STANDALONE APP/i)).toBeVisible();
+    await expect
+      .poll(() =>
+        page.locator('.project-preview-img').evaluate((el: HTMLImageElement) => el.naturalWidth),
+      )
+      .toBeGreaterThan(200);
     await expect(page.getByRole('link', { name: /View Workflow Repository/i })).toHaveAttribute(
       'href',
       'https://github.com/jeiso-n/BlenderAIStudio',
@@ -373,6 +419,50 @@ test.describe('Joel Muganzi — Digital Workshop Portfolio', () => {
     await expect(page.getByRole('link', { name: /Explore Live Project/i }).first()).toBeVisible();
 
     await page.getByRole('button', { name: /Return to Workshop Overview/i }).first().click();
+    expect(errors).toEqual([]);
+  });
+
+  test('supports direct URL hash deep-linking, Copy Link action, and Open Graph metadata', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    // Direct deep link to #achievements bypasses intro curtain and opens Achievements & Developer Communities
+    await page.goto('/#achievements');
+    await expect(
+      page.getByRole('heading', { name: /Achievements & Developer Communities/i }),
+    ).toBeVisible();
+    await expect(page.locator('#achievements-wall .badge-card')).toHaveCount(11);
+    await expect(page.getByRole('button', { name: /Copy direct link to this section/i })).toBeVisible();
+
+    // Verify Open Graph and Twitter social preview metadata in <head>
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      'content',
+      'https://jeiso-n.github.io/joel-muganzi-portfolio/og-preview.jpg',
+    );
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+      'content',
+      'summary_large_image',
+    );
+
+    // Direct deep link to #workflows opens BlenderAIStudio directly
+    await page.goto('/#workflows');
+    await expect(page.getByRole('heading', { name: 'BlenderAIStudio' })).toBeVisible();
+    await expect
+      .poll(() =>
+        page.locator('.project-preview-img').evaluate((el: HTMLImageElement) => el.naturalWidth),
+      )
+      .toBeGreaterThan(200);
+
+    // Direct deep link to #websites updates hash when switching to #youtube
+    await page.goto('/#websites');
+    await expect(page.getByRole('heading', { name: 'Enjo Constructions' })).toBeVisible();
+    await page.getByRole('button', { name: /04\s*YouTube Wall/i }).click();
+    await expect(page).toHaveURL(/#youtube$/);
+
     expect(errors).toEqual([]);
   });
 });
