@@ -10,7 +10,7 @@ The portfolio communicates one clear engineering identity: building useful softw
 | :--- | :--- | :--- |
 | **00 · Studio Overview** | Full architectural floating workshop diorama | Bounded orbital exploration, spatial hotspot pins, and quick keyboard navigation (`0`–`5`, `Esc`) |
 | **01 · Workstation** | Dual-monitor walnut engineering desk | Live-synced showcase of 5 verified projects led by **Victoria University Navigator** (`PRIMARY FEATURE PROJECT`) |
-| **02 · Field Notebook** | Open sketchbook, brass pen & steaming coffee mug | Joel's story, Victoria University Software Engineering studies, independent cybersecurity learning, and **Blender & 3D Creativity** |
+| **02 · Field Notebook** | Open sketchbook, brass pen, steaming mug & illuminated 3D badge display | Joel's story, Victoria University Software Engineering studies, independent cybersecurity learning, **Blender & 3D Creativity**, and **Achievements & Developer Communities** (11 earned Microsoft/GitHub & Google Developer badges) |
 | **03 · Systems Wall** | Modular systems rack & GLSL holographic core | **Building With AI. Engineering With Discipline.** interactive workflow control center + filterable verified tech stack |
 | **04 · YouTube Wall** | Physical alternating ON/OFF neon YouTube wall sign | Direct-click 3D wall sign opening `@jeison_muganzi` in a new tab + **Workshop Media Station** featuring Blender 3D animation, John the Ripper demo, Kali Linux intro, and MySQL Workbench tutorials with click-to-play embeds |
 | **05 · Comms Console** | Signal waveform terminal & broadcast microphone rig | Environment-driven, URL-validated links for Email (`mailto:`), GitHub, X, LinkedIn, YouTube, and TikTok + Collaboration Brief Composer |
@@ -40,6 +40,15 @@ The Workstation separates different dimensions of Joel's work cleanly while stri
 ### D. Currently in Development
 
 - **Surgeventa** *(In Development · Milestone 2 Verified)* — Zero-spend unified social media publishing workspace built with Next.js 16, React 19, TypeScript, Neon PostgreSQL, Drizzle ORM, and Better Auth ([GitHub Repository](https://github.com/jeiso-n/surgeventa)).
+
+### E. Achievements & Developer Communities (`Station 02 · Field Notebook`)
+
+Displays **11 verified developer badges** extracted cleanly from original earned screenshots into `public/badges/` and defined centrally in `src/data/badges.ts`, organized across:
+- **Developer Programs (2):** Joined the Google Developer Program (Sep 15, 2026), Google Developer Program Premium Tier (Nov 4, 2026)
+- **Developer Communities & Events (6):** GDG Cloud Kampala Member (Sep 15, 2026), Google Developer Group Discovery (Sep 15, 2026), Google Developer Group Member (Sep 15, 2026), GDG Events — DevFest Kampala 2026 (Oct 31, 2026), DevFest 2026 Attendee (Oct 31, 2026), Google Cloud & NVIDIA Community Member (Nov 7, 2026)
+- **AI & Development Tools (3):** Microsoft Pro Badge — GitHub Copilot Proficiency (verified proficiency, date not listed), Gemini Agent Ready (date not visible), Android Studio User (Nov 24, 2026)
+
+Includes category filtering, an accessible keyboard-navigable badge detail modal (`Prev`/`Next`/`Esc`), an illuminated 11-medallion 3D achievement display inside the workshop, a direct shortcut in 2D Studio Mode, and a **View Google Developer Profile** link (`https://me.developers.google.com/u/me`).
 
 ## Architecture
 

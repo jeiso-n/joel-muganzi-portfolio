@@ -183,9 +183,64 @@ test.describe('Joel Muganzi — Digital Workshop Portfolio', () => {
       'https://github.com/jeiso-n/surgeventa',
     );
 
-    // 4. Field Notebook — education, cybersecurity learning, Blender 3D story, & YouTube Learning Lab
+    // 4. Field Notebook — education, cybersecurity learning, Blender 3D story, YouTube Learning Lab & 11 Developer Achievements
     await page.keyboard.press('2');
     await expect(page.getByRole('heading', { name: 'Field Notebook' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: /Achievements & Developer Communities/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: /View Google Developer Profile/i }).first(),
+    ).toHaveAttribute('href', 'https://me.developers.google.com/u/me');
+
+    // Verify all 11 badge cards are rendered and all 11 extracted PNG images decode cleanly
+    const badgeCards = page.locator('#achievements-wall .badge-card');
+    await expect(badgeCards).toHaveCount(11);
+    const badgeImgs = page.locator('#achievements-wall .badge-art-img');
+    await expect(badgeImgs).toHaveCount(11);
+    for (let i = 0; i < 11; i += 1) {
+      await badgeImgs.nth(i).scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => badgeImgs.nth(i).evaluate((el: HTMLImageElement) => el.naturalWidth))
+        .toBeGreaterThan(100);
+    }
+
+    // Verify key badges, ecosystems, and honest dates
+    await expect(
+      page.getByRole('button', {
+        name: /Inspect badge: Microsoft Pro Badge — GitHub Copilot Proficiency/i,
+      }),
+    ).toContainText('Microsoft / GitHub');
+    await expect(
+      page.getByRole('button', { name: /Inspect badge: GDG Events/i }),
+    ).toContainText('DevFest Kampala 2026');
+    await expect(
+      page.getByRole('button', { name: /Inspect badge: DevFest 2026 Attendee/i }),
+    ).toContainText('October 31, 2026');
+    await expect(
+      page.getByRole('button', { name: /Inspect badge: Gemini Agent Ready/i }),
+    ).toContainText('Earned date not visible');
+
+    // Verify category filtering & accessible Badge Detail Modal (Escape closes modal without closing drawer)
+    await page.getByRole('tab', { name: /AI & Development Tools/i }).click();
+    await expect(badgeCards).toHaveCount(3);
+    await page.getByRole('tab', { name: /All \(11\)/i }).click();
+    await expect(badgeCards).toHaveCount(11);
+
+    await page
+      .getByRole('button', {
+        name: /Inspect badge: Microsoft Pro Badge — GitHub Copilot Proficiency/i,
+      })
+      .click();
+    const modal = page.getByRole('dialog');
+    await expect(modal).toBeVisible();
+    await expect(modal).toContainText('Microsoft / GitHub');
+    await modal.getByRole('button', { name: /Next badge/i }).click();
+    await expect(modal).toContainText('Joined the Google Developer Program');
+    await page.keyboard.press('Escape');
+    await expect(modal).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Field Notebook' })).toBeVisible();
+
     await expect(
       page.getByText(/Software Engineering Studies — Victoria University/i),
     ).toBeVisible();

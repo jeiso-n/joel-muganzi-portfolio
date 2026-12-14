@@ -42,6 +42,7 @@ export function App() {
 
   const [activeStation, setActiveStation] = useState<StationId>('overview');
   const [workstationCategory, setWorkstationCategory] = useState<WorkstationCategory>('software');
+  const [focusAchievements, setFocusAchievements] = useState(false);
   const [selectedProjectId, setSelectedProjectId] = useState<ProjectKey>(
     'victoria-university-navigator',
   );
@@ -107,6 +108,11 @@ export function App() {
   const handleOpenWorkstationCategory = useCallback((category: WorkstationCategory) => {
     setWorkstationCategory(category);
     setActiveStation('projects');
+  }, []);
+
+  const handleOpenAchievements = useCallback(() => {
+    setFocusAchievements(true);
+    setActiveStation('about');
   }, []);
 
   const handleStartExperience = useCallback(() => {
@@ -197,6 +203,7 @@ export function App() {
           webglAvailable={webglAvailable}
           onSelectStation={handleSelectStation}
           onOpenWorkstationCategory={handleOpenWorkstationCategory}
+          onOpenAchievements={handleOpenAchievements}
           onEnable3D={() => {
             setSceneReady(false);
             setUse3D(true);
@@ -255,7 +262,12 @@ export function App() {
               }}
             />
           )}
-          {activeStation === 'about' && <AboutSection />}
+          {activeStation === 'about' && (
+            <AboutSection
+              focusAchievements={focusAchievements}
+              onConsumedAchievementsFocus={() => setFocusAchievements(false)}
+            />
+          )}
           {activeStation === 'tech' && (
             <TechSection onOpenProject={handleOpenProjectFromTech} />
           )}

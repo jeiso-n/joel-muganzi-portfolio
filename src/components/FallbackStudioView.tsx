@@ -7,6 +7,7 @@ interface FallbackStudioViewProps {
   webglAvailable: boolean;
   onSelectStation: (station: StationId) => void;
   onOpenWorkstationCategory: (category: WorkstationCategory) => void;
+  onOpenAchievements: () => void;
   onEnable3D: () => void;
 }
 
@@ -14,6 +15,7 @@ export function FallbackStudioView({
   webglAvailable,
   onSelectStation,
   onOpenWorkstationCategory,
+  onOpenAchievements,
   onEnable3D,
 }: FallbackStudioViewProps) {
   return (
@@ -88,6 +90,13 @@ export function FallbackStudioView({
             onClick={() => onOpenWorkstationCategory('in-development')}
           >
             In Development · Surgeventa
+          </button>
+          <button
+            type="button"
+            className="filter-pill"
+            onClick={onOpenAchievements}
+          >
+            Achievements &amp; Badges (11)
           </button>
         </div>
       </section>

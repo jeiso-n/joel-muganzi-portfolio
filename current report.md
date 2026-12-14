@@ -1,10 +1,10 @@
 # Joel Muganzi — Digital Workshop Portfolio (`current report.md`)
 
-- **Date:** 2026-11-27
+- **Date:** 2026-12-14
 - **Repository:** `D:\Projects\joel-muganzi-portfolio` (`main`)
 - **Remote:** `https://github.com/jeiso-n/joel-muganzi-portfolio.git`
-- **Live Site (GitHub Pages):** `https://jeiso-n.github.io/joel-muganzi-portfolio/` *(automated GitHub Pages deployment triggered on push to `origin/main`)*
-- **Status:** Incremental expansion implemented, verified with `npm run build` (`4.24s`), `3/3` Playwright E2E tests (`0` console/page errors), and visual QA screenshots; approved by owner and pushed to `origin/main` for automated GitHub Pages deployment. Awaiting independent ChatGPT review.
+- **Live Site (GitHub Pages):** `https://jeiso-n.github.io/joel-muganzi-portfolio/`
+- **Status:** Added **Achievements & Developer Communities** showcasing all 11 earned Microsoft/GitHub and Google Developer badges (cropped cleanly from original screenshots into `public/badges/*.png`), accessible detail modal (`createPortal`), illuminated 3D achievement wall display on the workshop left-back wall, 2D fallback quick access, and Google Developer profile link. Verified with `tsc --noEmit`, `vite build` (`4.55s`), `3/3` Playwright E2E tests (`0` console/page errors), visual QA screenshots, and pushed directly to `origin/main` for live GitHub Pages deployment. Awaiting independent ChatGPT review.
 
 ---
 
@@ -67,6 +67,22 @@ All three new categories integrate inside **Station 01 · Workstation** via a 4-
 - **AI-Powered Engineering (`Systems Wall` — *Building With AI. Engineering With Discipline.*):** Interactive 6-pillar workflow explorer covering AI-Assisted Implementation, Secure Agent Workflows, Cybersecurity Fundamentals (Learning), Verification & Quality Control, Multi-Agent Source of Truth, and Professional Git & Delivery.
 - **Cybersecurity Learning Journey:** Honestly framed as independent self-directed fundamentals study alongside Software Engineering coursework (application security basics, credential hygiene, input/URL validation, least-privilege agent boundaries)—zero fabricated certifications or security-expert claims.
 - **Creative Technology — Blender & 3D Animation (`Field Notebook`):** Dedicated subsection explaining honestly how Joel's background exploring 3D animation in Blender inspired the Digital Workshop concept and spatial presentation (and noting the `campus.blend` reference asset in Victoria University Navigator without fabricating a 3D art portfolio).
+- **Achievements & Developer Communities (`src/data/badges.ts`, `src/components/sections/AchievementsSection.tsx`, `public/badges/*.png`, `src/experience/workshopWorld.ts`):**
+  - Integrated directly inside **Station 02 · Field Notebook** (with a top 1-click jump button and a direct **`Achievements & Badges (11)`** shortcut in 2D Studio Mode) plus an illuminated 11-medallion 3D achievement display frame mounted on the left-back architectural wall above the Field Notebook wing (preserving existing 6-item dock navigation without adding an unnecessary station).
+  - Extracted all **11 original badge artworks** cleanly into transparent `240×240` PNGs under `public/badges/` without modifying any source screenshots:
+    1. `microsoft-copilot-proficiency.png` — Microsoft Pro Badge — GitHub Copilot Proficiency (`Microsoft / GitHub`, `AI & Development Tools`, verified proficiency / date not listed)
+    2. `google-developer-program.png` — Joined the Google Developer Program (`Developer Programs`, September 15, 2026)
+    3. `gdg-cloud-kampala.png` — GDG Cloud Kampala Member (`Developer Communities & Events`, September 15, 2026)
+    4. `gdg-discovery.png` — Google Developer Group Discovery (`Developer Communities & Events`, September 15, 2026)
+    5. `gdg-member.png` — Google Developer Group Member (`Developer Communities & Events`, September 15, 2026)
+    6. `gdg-events.png` — GDG Events (`Developer Communities & Events`, DevFest Kampala 2026 — October 31, 2026, preserving the `"1"` pill intact)
+    7. `devfest-2026.png` — DevFest 2026 Attendee (`Developer Communities & Events`, October 31, 2026, separate attendee badge)
+    8. `google-developer-premium.png` — Google Developer Program Premium Tier (`Developer Programs`, November 4, 2026)
+    9. `gemini-agent-ready.png` — Gemini Agent Ready (`AI & Development Tools`, earned date not visible — no date invented)
+    10. `android-studio-user.png` — Android Studio User (`AI & Development Tools`, November 24, 2026)
+    11. `google-cloud-nvidia.png` — Google Cloud & NVIDIA Community Member (`Developer Communities & Events`, November 7, 2026)
+  - Includes category filter tabs (`All (11)` default so zero badges are hidden), full-viewport accessible badge detail modal (`createPortal`, `role="dialog"`, `Prev`/`Next`/`Esc` without closing the drawer), and **View Google Developer Profile** (`https://me.developers.google.com/u/me`) without claiming profile publicity.
+
 - **The Learning Lab & Station 04 · YouTube Wall (`src/data/youtube.ts`, `src/components/sections/YouTubeSection.tsx`, `src/experience/workshopWorld.ts`):**
   - **Physical 3D Glowing YouTube Wall Sign:** Sculpted metallic housing with brass wall standoffs, rounded-rectangle red 3D play emblem, illuminated white play triangle, neon crimson perimeter frame, illuminated `YOUTUBE • @JEISON_MUGANZI` nameplate, and synced local crimson wall-wash `PointLight` mounted on the unobstructed left architectural wall bay above the botanical plant. Smoothly cycles ON and OFF (~4.4s eased wave) inside the existing `workshopWorld.update()` loop with hover boost, pointer cursor, and direct click opening `https://www.youtube.com/@jeison_muganzi` in a new tab (plus accessible glowing wall sign link in 2D Fallback Mode).
   - **Data-Driven Workshop Media Station (`04 · YouTube Wall`, shortcut `4`):** Filterable across `All`, `3D Animation`, `Cybersecurity`, `Linux`, and `Database Tutorials`, with real YouTube oEmbed-verified thumbnails, **click-to-play privacy-enhanced YouTube embeds (`youtube-nocookie.com`, zero autoplay)**, graceful direct YouTube fallback links, and a featured creative highlight for **Blender 3D Animation — Four Months Behind One Minute** (`https://youtu.be/o4-yHdBj5II`), alongside **John the Ripper Password Cracking Demonstration** (`https://youtu.be/JQ5HfuUe6pg`), **Introduction to Kali Linux** (`https://youtu.be/ZTe_zz4czzg`), and all **3 verified MySQL Workbench tutorials** (`SOe3XJszoKc`, `TO9nwUG8cFA`, `mHTPVD2xers`).
@@ -107,7 +123,8 @@ Centralized in `src/config/publicEnv.ts` reading all 9 `VITE_PUBLIC_*` public br
 7. `7756d06` — `docs(pages): remove PAT-only enablement flag and document GitHub Pages setup`
 8. `6084aeb` — `docs: record verified live GitHub Pages deployment in current report`
 9. `d3f8b25` — `feat(youtube): add glowing ON/OFF 3D YouTube wall sign and Workshop Media Station` (pushed to `origin/main`; GitHub Actions run `45814102352` succeeded; live verified on GitHub Pages).
-10. `feat(portfolio): add Websites, BlenderAIStudio workflow, and Surgeventa in-development categories` — approved by owner and pushed directly to `origin/main`, triggering `.github/workflows/deploy-pages.yml` to deploy to `https://jeiso-n.github.io/joel-muganzi-portfolio/`.
+10. `bf31952` — `feat(portfolio): add Websites, BlenderAIStudio workflow, and Surgeventa in-development categories` (GitHub Actions run `45966803910` succeeded; live verified on GitHub Pages).
+11. Developer Achievements & Badges milestone (`feat(achievements): add 11 verified developer badges, detail modal, and 3D badge display`) — verified with `npm run build` (`4.55s`), `npm run test:e2e` (`3/3` passing, verifying all 11 badge cards, all 11 decoded PNG images, ecosystems, dates, modal, category filters, and `0` console/page errors), visual QA screenshots across desktop and mobile, pushed directly to `origin/main`, and verified live on GitHub Pages.
 
 ---
 

@@ -1,8 +1,32 @@
-import { Box, Compass, ExternalLink, GraduationCap, MapPin, PlayCircle, Youtube } from 'lucide-react';
+import { useEffect } from 'react';
+import { Award, Box, Compass, ExternalLink, GraduationCap, MapPin, PlayCircle, Youtube } from 'lucide-react';
 import { PROFILE } from '../../data/portfolio';
+import { AchievementsSection } from './AchievementsSection';
 
-export function AboutSection() {
+interface AboutSectionProps {
+  focusAchievements?: boolean;
+  onConsumedAchievementsFocus?: () => void;
+}
+
+export function AboutSection({
+  focusAchievements = false,
+  onConsumedAchievementsFocus,
+}: AboutSectionProps) {
   const { youtubeEducation, creativeBackground } = PROFILE;
+
+  useEffect(() => {
+    if (!focusAchievements) return;
+    const el = document.getElementById('achievements-wall');
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    onConsumedAchievementsFocus?.();
+  }, [focusAchievements, onConsumedAchievementsFocus]);
+
+  const scrollToAchievements = () => {
+    document.getElementById('achievements-wall')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+  };
 
   return (
     <>
@@ -22,12 +46,22 @@ export function AboutSection() {
           {PROFILE.philosophy}
         </p>
 
+        <div className="link-row">
+          <button type="button" className="btn-secondary" onClick={scrollToAchievements}>
+            <Award size={14} />
+            <span>Jump to Achievements &amp; Badges (11)</span>
+          </button>
+        </div>
+
         {PROFILE.storyParagraphs.map((paragraph) => (
           <p key={paragraph} className="dossier-text">
             {paragraph}
           </p>
         ))}
       </div>
+
+      {/* Achievements & Developer Communities — 11 verified earned badges */}
+      <AchievementsSection />
 
       {/* Education & Independent Cybersecurity Learning */}
       <div className="dossier-card">

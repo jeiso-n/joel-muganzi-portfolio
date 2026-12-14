@@ -1140,6 +1140,237 @@ a {
   color: var(--ink-muted);
 }
 
+/* ==================== ACHIEVEMENTS & DEVELOPER BADGES ==================== */
+.achievements-section {
+  gap: 1rem;
+}
+
+.badge-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.badge-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.badge-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.badge-group-title {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-amber);
+}
+
+.badge-group-count {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+}
+
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.62rem;
+}
+
+.badge-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.6rem;
+  padding: 0.85rem 0.72rem 0.9rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: rgba(10, 14, 22, 0.76);
+  transition: border-color 0.22s ease, transform 0.22s var(--ease-out-expo), background-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.badge-card:hover {
+  border-color: var(--border-warm);
+  background: rgba(20, 27, 40, 0.94);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
+}
+
+.badge-card--microsoft {
+  border-color: rgba(139, 92, 246, 0.34);
+}
+
+.badge-card--microsoft:hover {
+  border-color: rgba(167, 139, 250, 0.68);
+}
+
+.badge-art-stage {
+  width: 78px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, rgba(240, 163, 82, 0.14) 0%, rgba(10, 14, 22, 0) 72%);
+}
+
+.badge-card--microsoft .badge-art-stage {
+  background: radial-gradient(circle at center, rgba(139, 92, 246, 0.2) 0%, rgba(10, 14, 22, 0) 72%);
+}
+
+.badge-art-img {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+  transition: transform 0.25s var(--ease-out-expo);
+}
+
+.badge-card:hover .badge-art-img {
+  transform: scale(1.06);
+}
+
+.badge-card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.26rem;
+  width: 100%;
+}
+
+.badge-ecosystem-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.48rem;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 217, 169, 0.28);
+  background: rgba(56, 217, 169, 0.1);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-emerald);
+}
+
+.badge-ecosystem-pill--ms {
+  border-color: rgba(167, 139, 250, 0.42);
+  background: rgba(139, 92, 246, 0.16);
+  color: #c4b5fd;
+}
+
+.badge-card-name {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink-primary);
+}
+
+.badge-card-date {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  line-height: 1.35;
+  color: var(--ink-muted);
+}
+
+/* Accessible Badge Detail Modal */
+.badge-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgba(5, 7, 11, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.badge-modal {
+  width: min(460px, 100%);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-warm);
+  background: #101520;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.68);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.badge-modal-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.15rem;
+  border-bottom: 1px solid var(--border-subtle);
+  background: rgba(8, 11, 17, 0.75);
+}
+
+.badge-modal-hero {
+  display: grid;
+  place-items: center;
+  padding: 1.65rem 1.25rem 1.15rem;
+  background: radial-gradient(circle at 50% 50%, rgba(240, 163, 82, 0.12) 0%, rgba(16, 21, 32, 0) 70%);
+}
+
+.badge-modal-img {
+  width: 148px;
+  height: 148px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.55));
+}
+
+.badge-modal-content {
+  padding: 0 1.25rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+.badge-modal-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.28;
+  color: var(--ink-primary);
+}
+
+.badge-modal-date-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--accent-amber);
+}
+
+.badge-modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.9rem 1.15rem;
+  border-top: 1px solid var(--border-subtle);
+  background: rgba(8, 11, 17, 0.65);
+}
+
+.badge-modal-nav {
+  display: inline-flex;
+  gap: 0.45rem;
+}
+
 /* ==================== TECH EXPLORER ==================== */
 .filter-bar {
   display: flex;
@@ -1680,6 +1911,7 @@ a.channel-card:hover {
 
   .website-selector-grid,
   .project-selector-grid,
+  .badge-grid,
   .pillar-selector,
   .tech-grid,
   .fallback-grid,

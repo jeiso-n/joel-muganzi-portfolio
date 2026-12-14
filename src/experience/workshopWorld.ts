@@ -599,6 +599,58 @@ export function buildWorkshopWorld(initialProject: ProjectRecord): WorkshopWorld
   aboutIndicator.position.set(-1.95, 0.96, -0.32);
   aboutGroup.add(aboutIndicator);
 
+  // Illuminated 3D Achievement Display Frame on the left back architectural wall (above notebook wing)
+  const badgeWallGroup = new THREE.Group();
+  badgeWallGroup.position.set(-3.62, 2.38, -1.96);
+  badgeWallGroup.rotation.y = Math.PI / 2;
+
+  const badgePanelBody = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.92, 0.06), darkMetalMat);
+  badgePanelBody.castShadow = true;
+  badgeWallGroup.add(badgePanelBody);
+
+  const badgePanelTrim = new THREE.Mesh(
+    new THREE.BoxGeometry(1.3, 0.86, 0.02),
+    new THREE.MeshStandardMaterial({ color: '#101622', roughness: 0.65, metalness: 0.3 }),
+  );
+  badgePanelTrim.position.z = 0.032;
+  badgeWallGroup.add(badgePanelTrim);
+
+  // Subtle warm top LED wash strip on the achievement display
+  const badgeStrip = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.02, 0.022), amberGlowMat.clone());
+  badgeStrip.position.set(0, 0.39, 0.044);
+  badgeWallGroup.add(badgeStrip);
+
+  // 11 illuminated miniature medallions arranged cleanly across 3 architectural rows (4 / 4 / 3)
+  const badgeRowColors = [
+    ['#8b5cf6', '#4285f4', '#ea4335', '#4285f4'],
+    ['#4285f4', '#4285f4', '#f472b6', '#34a853'],
+    ['#fbbc04', '#38d9a9', '#76b900'],
+  ];
+  badgeRowColors.forEach((rowColors, rowIdx) => {
+    const y = 0.21 - rowIdx * 0.23;
+    const count = rowColors.length;
+    const spacing = 0.27;
+    const startX = -((count - 1) * spacing) / 2;
+    rowColors.forEach((hex, colIdx) => {
+      const x = startX + colIdx * spacing;
+      const medallion = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.068, 0.068, 0.024, 18),
+        new THREE.MeshStandardMaterial({
+          color: hex,
+          emissive: new THREE.Color(hex),
+          emissiveIntensity: 0.55,
+          roughness: 0.32,
+          metalness: 0.35,
+        }),
+      );
+      medallion.rotation.x = Math.PI / 2;
+      medallion.position.set(x, y, 0.048);
+      badgeWallGroup.add(medallion);
+    });
+  });
+
+  aboutGroup.add(badgeWallGroup);
+
   tagInteractive(aboutGroup, 'about', interactiveMeshes);
   root.add(aboutGroup);
 
