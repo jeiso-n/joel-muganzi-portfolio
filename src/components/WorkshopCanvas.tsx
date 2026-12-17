@@ -6,6 +6,7 @@ import type { HotspotProjection, MonitorDisplayPayload, StationId } from '../typ
 
 interface WorkshopCanvasProps {
   sound: SoundEngine;
+  theme: 'light' | 'dark';
   entered: boolean;
   skipIntroMotion: boolean;
   activeStation: StationId;
@@ -20,6 +21,7 @@ interface WorkshopCanvasProps {
 
 export default function WorkshopCanvas({
   sound,
+  theme,
   entered,
   skipIntroMotion,
   activeStation,
@@ -90,6 +92,10 @@ export default function WorkshopCanvas({
       experienceRef.current.flyToStation(activeStation);
     }
   }, [activeStation, entered]);
+
+  useEffect(() => {
+    experienceRef.current?.setTheme(theme);
+  }, [theme]);
 
   useEffect(() => {
     experienceRef.current?.setMonitorContent(monitorContent);

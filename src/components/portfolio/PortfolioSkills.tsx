@@ -36,7 +36,7 @@ export function PortfolioSkills({ onOpenProject }: PortfolioSkillsProps) {
 
   return (
     <section id="skills" className="pf-section" aria-labelledby="skills-heading">
-      <div className="pf-container">
+      <div className="pf-container" data-scroll-3d>
         <div className="pf-section-header">
           <div>
             <div className="pf-kicker">

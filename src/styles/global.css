@@ -177,7 +177,7 @@ a {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-secondary);
-  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+  transition: border-color 0.15s ease;
 }
 
 .intro-skip-btn:hover {
@@ -407,7 +407,7 @@ a {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-secondary);
-  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+  transition: border-color 0.15s ease;
 }
 
 .hud-icon-btn:hover,
@@ -521,7 +521,7 @@ a {
   text-transform: uppercase;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
   transform: translate(-50%, -50%);
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .hotspot-pin:hover,
@@ -1910,6 +1910,107 @@ a.channel-card:hover {
 .fallback-station-card:hover {
   border-color: var(--accent-amber);
   transform: translateY(-2px);
+}
+
+/* ==================== 3D WORKSHOP LIGHT & DARK THEME OVERRIDES ==================== */
+.workshop-shell[data-workshop-theme='light'] {
+  background: radial-gradient(circle at 50% 35%, #f8f9f6 0%, #eceee8 72%, #e2e5dd 100%);
+  color: #20221d;
+  --bg-obsidian: #eceee8;
+  --bg-deep: #f8f9f6;
+  --bg-panel: rgba(255, 255, 255, 0.94);
+  --bg-panel-solid: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f1f3ee;
+  --ink-primary: #20221d;
+  --ink-secondary: #686b63;
+  --ink-muted: #767a71;
+  --accent-amber: #45571a;
+  --accent-amber-soft: rgba(201, 237, 114, 0.45);
+  --accent-emerald: #2d5a27;
+  --accent-emerald-soft: rgba(201, 237, 114, 0.34);
+  --accent-cobalt: #45571a;
+  --accent-cobalt-soft: #f1f3ee;
+  --border-subtle: #e9ece6;
+  --border-warm: #d4d9cf;
+  --border-strong: #20221d;
+  --shadow-panel: 0 24px 60px rgba(32, 34, 29, 0.14);
+}
+
+.workshop-shell[data-workshop-theme='light'] .workshop-vignette {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(248, 249, 246, 0) 64%,
+    rgba(218, 222, 212, 0.34) 100%
+  );
+}
+
+.workshop-shell[data-workshop-theme='light'] .hud-brand-btn,
+.workshop-shell[data-workshop-theme='light'] .hud-icon-btn,
+.workshop-shell[data-workshop-theme='light'] .hud-dock,
+.workshop-shell[data-workshop-theme='light'] .hud-hint,
+.workshop-shell[data-workshop-theme='light'] .hotspot-pin {
+  background-color: rgba(255, 255, 255, 0.94);
+  color: #20221d;
+  border-color: #d8ddd3;
+  box-shadow: 0 4px 16px rgba(32, 34, 29, 0.08);
+}
+
+.workshop-shell[data-workshop-theme='light'] .hud-monogram,
+.workshop-shell[data-workshop-theme='light'] .hotspot-dot {
+  background-color: #c9ed72;
+  color: #20221d;
+  border-color: rgba(32, 34, 29, 0.14);
+}
+
+.workshop-shell[data-workshop-theme='light'] .dock-item {
+  color: #686b63;
+}
+
+.workshop-shell[data-workshop-theme='light'] .dock-item:hover,
+.workshop-shell[data-workshop-theme='light'] .dock-item.is-active {
+  background-color: #20221d;
+  color: #f8f9f6;
+}
+
+.workshop-shell[data-workshop-theme='light'] .dock-item.is-active .dock-code {
+  color: #c9ed72;
+}
+
+.workshop-shell[data-workshop-theme='light'] .drawer-header {
+  background-color: rgba(248, 249, 246, 0.94);
+}
+
+.workshop-shell[data-workshop-theme='light'] .btn-primary {
+  background-color: #20221d;
+  color: #f8f9f6;
+}
+
+.workshop-shell[data-workshop-theme='light'] .btn-primary:hover {
+  background-color: #c9ed72;
+  color: #20221d;
+}
+
+.workshop-shell[data-workshop-theme='dark'] .hud-brand-btn,
+.workshop-shell[data-workshop-theme='dark'] .hud-icon-btn,
+.workshop-shell[data-workshop-theme='dark'] .hud-dock,
+.workshop-shell[data-workshop-theme='dark'] .hud-hint,
+.workshop-shell[data-workshop-theme='dark'] .hotspot-pin {
+  background-color: rgba(13, 17, 26, 0.9);
+  color: #f3efe6;
+  border-color: rgba(243, 239, 230, 0.16);
+}
+
+.workshop-shell[data-workshop-theme='dark'] .hud-icon-btn.is-active {
+  background-color: rgba(201, 237, 114, 0.16);
+  border-color: rgba(201, 237, 114, 0.5);
+  color: #c9ed72;
+}
+
+.workshop-shell[data-workshop-theme='dark'] .hotspot-dot,
+.workshop-shell[data-workshop-theme='dark'] .hud-monogram {
+  background-color: #c9ed72;
+  color: #161814;
 }
 
 /* ==================== RESPONSIVE BREAKPOINTS ==================== */

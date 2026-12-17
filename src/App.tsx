@@ -12,11 +12,13 @@ import { PortfolioFooter } from './components/portfolio/PortfolioFooter';
 import { PortfolioProjects } from './components/portfolio/PortfolioProjects';
 import { PortfolioSkills } from './components/portfolio/PortfolioSkills';
 import { PortfolioYouTube } from './components/portfolio/PortfolioYouTube';
+import { ScrollScene3D } from './components/portfolio/ScrollScene3D';
 import { AboutSection } from './components/sections/AboutSection';
 import { ContactSection } from './components/sections/ContactSection';
 import { ProjectsSection } from './components/sections/ProjectsSection';
 import { TechSection } from './components/sections/TechSection';
 import { YouTubeSection } from './components/sections/YouTubeSection';
+import { useScroll3DEffects } from './hooks/useScroll3DEffects';
 import {
   CREATIVE_WORKFLOWS,
   IN_DEVELOPMENT_PROJECTS,
@@ -104,6 +106,9 @@ export function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+
+  // Smooth scroll-linked 3D perspective reveals & interactive card tilt
+  useScroll3DEffects(!show3DWorkshop);
 
   // Honor deep-link section hash on initial page load in Editorial Mode
   useEffect(() => {
@@ -400,11 +405,12 @@ export function App() {
         : 'ASSEMBLING WORKSTATION & DISPLAYS';
 
     return (
-      <div className="workshop-shell">
+      <div className="workshop-shell" data-workshop-theme={theme}>
         {use3D ? (
           <Suspense fallback={null}>
             <WorkshopCanvas
               sound={soundRef.current}
+              theme={theme}
               entered={entered3D}
               skipIntroMotion={skipIntroMotion}
               activeStation={activeStation}
@@ -443,11 +449,13 @@ export function App() {
         {entered3D && (
           <StudioHud
             activeStation={activeStation}
+            theme={theme}
             soundEnabled={soundEnabled}
             showHotspots={showHotspots}
             use3D={use3D}
             webglAvailable={webglAvailable}
             onSelectStation={handleSelectStation}
+            onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
             onToggleSound={handleToggleSound}
             onToggleHotspots={() => setShowHotspots((v) => !v)}
             onToggleRenderMode={() => {
@@ -500,9 +508,11 @@ export function App() {
     );
   }
 
-  // Primary Default Experience: Modern Light Editorial Studio Portfolio
+  // Primary Default Experience: Modern Light Editorial Studio Portfolio with Scroll-3D Choreography
   return (
     <div className="portfolio-app">
+      {webglAvailable && <ScrollScene3D theme={theme} mode="ambient-desktop" />}
+
       <Navbar
         activeSection={activeEditorialSection}
         theme={theme}
@@ -514,6 +524,7 @@ export function App() {
 
       <main>
         <HeroSection
+          theme={theme}
           webglAvailable={webglAvailable}
           onNavigate={handleEditorialNavigate}
           onLaunch3D={handleLaunch3D}

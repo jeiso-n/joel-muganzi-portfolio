@@ -1,10 +1,188 @@
 /* ==================== LIGHT EDITORIAL PORTFOLIO LAYOUT ==================== */
 
 .portfolio-app {
+  position: relative;
   min-height: 100vh;
   background: var(--bg-page);
   color: var(--ink-primary);
   transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.portfolio-app main,
+.portfolio-app .pf-footer {
+  position: relative;
+  z-index: 2;
+}
+
+/* ==================== SCROLL-DRIVEN 3D INTERACTIVE LAYER ==================== */
+.pf-scroll-3d-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.pf-scroll-3d-ambient canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pf-hero-3d-stage {
+  position: relative;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background:
+    radial-gradient(circle at 50% 42%, var(--accent-lime-soft) 0%, transparent 66%),
+    radial-gradient(circle at 1px 1px, var(--border-strong) 1px, transparent 0) 0 0 / 20px 20px,
+    var(--bg-subtle);
+  height: 270px;
+  overflow: hidden;
+}
+
+.pf-scroll-3d-card-host {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.pf-scroll-3d-card-canvas {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.pf-scroll-3d-card-canvas:active {
+  cursor: grabbing;
+}
+
+.pf-scroll-3d-card-canvas canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pf-scroll-3d-phase {
+  position: absolute;
+  bottom: 0.7rem;
+  left: 0.75rem;
+  padding: 0.26rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: var(--shadow-xs);
+  pointer-events: none;
+}
+
+.pf-formation-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.pf-formation-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.36rem;
+  padding: 0.5rem 0.55rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 600;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.pf-formation-btn:hover {
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
+}
+
+.pf-formation-btn.is-active {
+  background: var(--ink-primary);
+  border-color: var(--ink-primary);
+  color: var(--bg-page);
+}
+
+.pf-hero-featured-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.78rem;
+  padding: 0.68rem 0.78rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+}
+
+.pf-hero-strip-thumb {
+  width: 68px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.pf-hero-strip-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.pf-hero-strip-kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.61rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent-olive-text);
+}
+
+/* Smooth Scroll-Linked 3D Perspective Reveals & Pointer Tilt */
+[data-scroll-3d] {
+  opacity: 0.01;
+  transform: perspective(1200px) translateY(28px) rotateX(6deg) scale(0.985);
+  transform-origin: center top;
+  transition:
+    opacity 0.68s var(--ease-out-expo),
+    transform 0.78s var(--ease-out-expo);
+  will-change: transform, opacity;
+}
+
+[data-scroll-3d].is-in-view {
+  opacity: 1;
+  transform: perspective(1200px) translateY(0) rotateX(0deg) scale(1);
+}
+
+.pf-project-card,
+.pf-hero-visual {
+  --tilt-rx: 0deg;
+  --tilt-ry: 0deg;
+  transform: perspective(1200px) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry));
+  transform-style: preserve-3d;
+}
+
+.pf-project-card:hover {
+  transform: perspective(1200px) translateY(-4px) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-scroll-3d] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 .pf-container {
@@ -24,7 +202,11 @@
 }
 
 .pf-section--tinted {
-  background: var(--bg-card);
+  background: rgba(255, 255, 255, 0.84);
+}
+
+[data-theme='dark'] .pf-section--tinted {
+  background: rgba(27, 30, 25, 0.88);
 }
 
 /* ==================== STICKY MINIMAL NAVIGATION ==================== */
@@ -297,6 +479,10 @@
   grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
   gap: 3.25rem;
   align-items: center;
+}
+
+.pf-hero-grid > * {
+  min-width: 0;
 }
 
 .pf-availability-pill {
@@ -1669,6 +1855,10 @@
 
 /* ==================== RESPONSIVE BREAKPOINTS ==================== */
 @media (max-width: 1024px) {
+  .pf-scroll-3d-ambient {
+    display: none;
+  }
+
   .pf-hero-grid,
   .pf-project-card--featured,
   .pf-yt-card--featured,
@@ -1739,6 +1929,26 @@
   .pf-tab-btn {
     flex: 1 1 auto;
     justify-content: center;
+  }
+
+  .pf-hero-3d-stage {
+    height: 235px;
+  }
+
+  .pf-hero-visual {
+    padding: 0.95rem;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .pf-formation-btn {
+    padding: 0.48rem 0.32rem;
+    font-size: 0.63rem;
+    gap: 0.25rem;
+  }
+
+  .pf-hero-featured-strip {
+    flex-wrap: wrap;
   }
 
   .pf-3d-label-desktop {

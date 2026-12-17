@@ -96,6 +96,71 @@ export function createTerrazzoTexture(): THREE.CanvasTexture {
   return texture;
 }
 
+export function createLightTerrazzoTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = createCanvas(512, 512);
+  ctx.fillStyle = '#eceee8';
+  ctx.fillRect(0, 0, 512, 512);
+
+  ctx.strokeStyle = 'rgba(32, 34, 29, 0.065)';
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i <= 512; i += 128) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i, 512);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, i);
+    ctx.lineTo(512, i);
+    ctx.stroke();
+  }
+
+  const palette = [
+    'rgba(104,107,99,0.16)',
+    'rgba(255,255,255,0.72)',
+    'rgba(201,237,114,0.22)',
+    'rgba(182,188,176,0.34)',
+  ];
+  for (let i = 0; i < 420; i += 1) {
+    const x = ((i * 73) % 509) + 1;
+    const y = ((i * 197) % 509) + 1;
+    const r = 1 + (i % 4) * 0.7;
+    ctx.fillStyle = palette[i % palette.length];
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(3, 3);
+  return texture;
+}
+
+export function createLightRugTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = createCanvas(512, 512);
+  ctx.fillStyle = '#e5e8df';
+  ctx.fillRect(0, 0, 512, 512);
+
+  for (let y = 0; y < 512; y += 4) {
+    ctx.fillStyle = y % 8 === 0 ? 'rgba(255,255,255,0.45)' : 'rgba(32,34,29,0.045)';
+    ctx.fillRect(0, y, 512, 2);
+  }
+
+  ctx.strokeStyle = 'rgba(32, 34, 29, 0.28)';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(24, 24, 464, 464);
+
+  ctx.strokeStyle = '#c9ed72';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(42, 42, 428, 428);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
 export function createRugTexture(): THREE.CanvasTexture {
   const [canvas, ctx] = createCanvas(512, 512);
   ctx.fillStyle = '#19202e';
@@ -249,6 +314,70 @@ export function createSkylineWindowTexture(): THREE.CanvasTexture {
       }
     }
     ctx.fillStyle = '#0a0d15';
+  });
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+export function createDaylightSkylineWindowTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = createCanvas(512, 512);
+  const grad = ctx.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0, '#c6def2');
+  grad.addColorStop(0.5, '#e4eff7');
+  grad.addColorStop(0.82, '#f4f6ee');
+  grad.addColorStop(1, '#e8ece0');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Soft daylight clouds
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+  [
+    [110, 120, 74, 22],
+    [165, 114, 52, 18],
+    [350, 158, 86, 24],
+    [405, 152, 56, 18],
+  ].forEach(([cx, cy, rx, ry]) => {
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Kampala hills in soft morning daylight
+  ctx.fillStyle = '#c4cdc0';
+  ctx.beginPath();
+  ctx.moveTo(0, 512);
+  ctx.lineTo(0, 392);
+  ctx.quadraticCurveTo(120, 344, 240, 378);
+  ctx.quadraticCurveTo(360, 405, 512, 355);
+  ctx.lineTo(512, 512);
+  ctx.closePath();
+  ctx.fill();
+
+  // Bright minimalist architectural skyline silhouettes
+  ctx.fillStyle = '#9aa396';
+  const buildings = [
+    [28, 360, 36, 152],
+    [74, 338, 42, 174],
+    [130, 372, 50, 140],
+    [206, 326, 48, 186],
+    [264, 352, 34, 160],
+    [324, 314, 54, 198],
+    [392, 348, 44, 164],
+    [448, 368, 40, 144],
+  ];
+  buildings.forEach(([x, y, w, h]) => {
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
+    for (let wy = y + 12; wy < 465; wy += 16) {
+      for (let wx = x + 7; wx < x + w - 9; wx += 11) {
+        if ((wx + wy) % 3 !== 0) {
+          ctx.fillRect(wx, wy, 4, 6);
+        }
+      }
+    }
+    ctx.fillStyle = '#9aa396';
   });
 
   const texture = new THREE.CanvasTexture(canvas);

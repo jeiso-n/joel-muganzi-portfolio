@@ -201,7 +201,7 @@ export function PortfolioProjects({
 
   return (
     <section id="projects" className="pf-section" aria-labelledby="projects-heading">
-      <div className="pf-container">
+      <div className="pf-container" data-scroll-3d>
         <div className="pf-section-header">
           <div>
             <div className="pf-kicker">

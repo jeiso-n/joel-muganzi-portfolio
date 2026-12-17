@@ -2,7 +2,7 @@
 
 A bright, clean, light-mode-first developer portfolio for **Joel Muganzi** (`@jeiso-n`), built with React 19, TypeScript, Vite 6, Three.js (lazy-loaded on demand), and GSAP.
 
-The default experience uses a refined studio light palette (`#F8F9F6` canvas, `#FFFFFF` cards, `#20221D` charcoal ink, `#686B63` muted secondary ink, `#C9ED72` signature lime accent, `#E9ECE6` architectural borders), with an optional Dark Mode toggle and an on-demand interactive **3D Digital Workshop** launcher (`3D Studio` / `#3d-workshop`).
+The default experience uses a refined studio light palette (`#F8F9F6` canvas, `#FFFFFF` cards, `#20221D` charcoal ink, `#686B63` muted secondary ink, `#C9ED72` signature lime accent, `#E9ECE6` architectural borders), enhanced with **interactive scroll-driven 3D animations** (a touch/mouse-rotatable Three.js Kinetic Modular Sculpture with `Scroll Sync`, `CAD Explode`, and `Orbital AI` formations + 3D perspective scroll choreography), an optional Dark Mode toggle, and an on-demand interactive **3D Digital Workshop** supporting both **Daylight Light Mode** and **Evening Dark Mode** (`3D Studio` / `#3d-workshop`).
 
 ## Interactive Stations
 

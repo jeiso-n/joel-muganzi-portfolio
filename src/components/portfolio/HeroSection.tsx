@@ -1,17 +1,36 @@
-import { ArrowRight, ArrowUpRight, Box, Mail } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, ArrowUpRight, Box, Layers, Mail, Orbit, Sparkles } from 'lucide-react';
 import { DEVELOPER_BADGES } from '../../data/badges';
 import { WEBSITE_SHOWCASE } from '../../data/expandedWork';
 import { PROFILE, PROJECTS } from '../../data/portfolio';
 import type { EditorialSectionId } from '../../utils/workshopHash';
+import { ScrollScene3D, type SculptureFormation } from './ScrollScene3D';
 
 interface HeroSectionProps {
+  theme: 'light' | 'dark';
   webglAvailable: boolean;
   onNavigate: (section: EditorialSectionId) => void;
   onLaunch3D: () => void;
 }
 
-export function HeroSection({ webglAvailable, onNavigate, onLaunch3D }: HeroSectionProps) {
+const FORMATION_CONTROLS: {
+  id: SculptureFormation;
+  label: string;
+  icon: typeof Sparkles;
+}[] = [
+  { id: 'auto', label: 'Scroll Sync', icon: Sparkles },
+  { id: 'exploded', label: 'CAD Explode', icon: Layers },
+  { id: 'orbital', label: 'Orbital AI', icon: Orbit },
+];
+
+export function HeroSection({
+  theme,
+  webglAvailable,
+  onNavigate,
+  onLaunch3D,
+}: HeroSectionProps) {
   const primaryProject = PROJECTS[0];
+  const [formation, setFormation] = useState<SculptureFormation>('auto');
 
   return (
     <section id="home" className="pf-section pf-section--hero" aria-labelledby="hero-heading">
@@ -66,10 +85,10 @@ export function HeroSection({ webglAvailable, onNavigate, onLaunch3D }: HeroSect
                   type="button"
                   className="pf-btn-secondary"
                   onClick={onLaunch3D}
-                  title="Launch the interactive Three.js 3D Digital Workshop"
+                  title="Launch the full interactive 3D Digital Workshop room"
                 >
                   <Box size={15} aria-hidden="true" />
-                  <span>3D Workshop</span>
+                  <span>Full 3D Room</span>
                 </button>
               )}
             </div>
@@ -83,30 +102,69 @@ export function HeroSection({ webglAvailable, onNavigate, onLaunch3D }: HeroSect
             </div>
           </div>
 
-          <aside className="pf-hero-visual" aria-label="Featured live project preview">
+          <aside
+            className="pf-hero-visual"
+            aria-label="Interactive 3D kinetic sculpture and featured project showcase"
+          >
             <div className="pf-hero-visual-top">
               <span className="pf-hero-visual-label">
                 <span className="pf-kicker-dot" aria-hidden="true" />
-                Primary Feature Project
+                Interactive 3D · Drag or Scroll
               </span>
-              <span className="pf-status-badge pf-status-badge--live">{primaryProject.status}</span>
+              <span className="pf-status-badge pf-status-badge--live">Live WebGL</span>
             </div>
 
-            {primaryProject.previewImageUrl && (
-              <div className="pf-hero-media">
-                <img
-                  src={primaryProject.previewImageUrl}
-                  alt={primaryProject.previewImageAlt ?? primaryProject.name}
-                />
+            {webglAvailable ? (
+              <div className="pf-hero-3d-stage">
+                <ScrollScene3D theme={theme} mode="interactive-card" formation={formation} />
+              </div>
+            ) : (
+              primaryProject.previewImageUrl && (
+                <div className="pf-hero-media">
+                  <img
+                    src={primaryProject.previewImageUrl}
+                    alt={primaryProject.previewImageAlt ?? primaryProject.name}
+                  />
+                </div>
+              )
+            )}
+
+            {webglAvailable && (
+              <div
+                className="pf-formation-bar"
+                role="tablist"
+                aria-label="3D kinetic model formations"
+              >
+                {FORMATION_CONTROLS.map(({ id, label, icon: Icon }) => {
+                  const isActive = formation === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      className={`pf-formation-btn ${isActive ? 'is-active' : ''}`}
+                      onClick={() => setFormation(id)}
+                    >
+                      <Icon size={13} aria-hidden="true" />
+                      <span>{label}</span>
+                    </button>
+                  );
+                })}
               </div>
             )}
 
-            <div className="pf-hero-visual-foot">
-              <div>
+            <div className="pf-hero-featured-strip">
+              {primaryProject.previewImageUrl && (
+                <img
+                  src={primaryProject.previewImageUrl}
+                  alt={primaryProject.previewImageAlt ?? primaryProject.name}
+                  className="pf-hero-strip-thumb"
+                />
+              )}
+              <div className="pf-hero-strip-copy">
+                <span className="pf-hero-strip-kicker">PRIMARY FEATURE PROJECT</span>
                 <h2 className="pf-hero-visual-title">{primaryProject.name}</h2>
-                <p className="pf-hero-visual-sub">
-                  12-level 2D + 3D indoor campus navigator with multi-floor A* routing.
-                </p>
               </div>
 
               {primaryProject.liveDemoUrl && (

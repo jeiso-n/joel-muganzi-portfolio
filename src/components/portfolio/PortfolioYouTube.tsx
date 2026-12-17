@@ -131,7 +131,7 @@ export function PortfolioYouTube() {
 
   return (
     <section id="youtube" className="pf-section" aria-labelledby="youtube-heading">
-      <div className="pf-container">
+      <div className="pf-container" data-scroll-3d>
         <div className="pf-section-header">
           <div>
             <div className="pf-kicker">

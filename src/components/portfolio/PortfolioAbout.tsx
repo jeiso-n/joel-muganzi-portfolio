@@ -21,7 +21,7 @@ export function PortfolioAbout({
       className="pf-section pf-section--tinted"
       aria-labelledby="about-heading"
     >
-      <div className="pf-container">
+      <div className="pf-container" data-scroll-3d>
         <div className="pf-section-header">
           <div>
             <div className="pf-kicker">

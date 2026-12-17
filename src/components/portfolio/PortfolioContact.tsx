@@ -77,7 +77,7 @@ export function PortfolioContact() {
       className="pf-section pf-section--tinted"
       aria-labelledby="contact-heading"
     >
-      <div className="pf-container">
+      <div className="pf-container" data-scroll-3d>
         <div className="pf-section-header">
           <div>
             <div className="pf-kicker">

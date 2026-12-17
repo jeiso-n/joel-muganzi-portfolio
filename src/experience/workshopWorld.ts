@@ -4,6 +4,9 @@ import { createHologramMaterial, createSteamMaterial } from './shaders';
 import {
   DynamicCommsDisplay,
   DynamicMonitorDisplay,
+  createDaylightSkylineWindowTexture,
+  createLightRugTexture,
+  createLightTerrazzoTexture,
   createNotebookTexture,
   createPlaqueTexture,
   createRugTexture,
@@ -20,6 +23,7 @@ export interface WorkshopWorldHandles {
   stationGroups: Record<Exclude<StationId, 'overview'>, THREE.Group>;
   monitorDisplay: DynamicMonitorDisplay;
   commsDisplay: DynamicCommsDisplay;
+  setTheme: (theme: 'light' | 'dark') => void;
   update: (elapsed: number, delta: number, hoveredStation: Exclude<StationId, 'overview'> | null) => void;
   dispose: () => void;
 }
@@ -65,18 +69,24 @@ export function buildWorkshopWorld(initialProject: ProjectRecord): WorkshopWorld
   // Procedural textures
   const walnutTex = createWalnutTexture();
   const terrazzoTex = createTerrazzoTexture();
+  const lightTerrazzoTex = createLightTerrazzoTexture();
   const rugTex = createRugTexture();
+  const lightRugTex = createLightRugTexture();
   const notebookTex = createNotebookTexture();
   const skylineTex = createSkylineWindowTexture();
+  const daylightSkylineTex = createDaylightSkylineWindowTexture();
   const plaqueTex = createPlaqueTexture();
   const sideCodeTex = createSideCodeTexture();
   const youtubeLabelTex = createYouTubeSignLabelTexture();
   disposableTextures.push(
     walnutTex,
     terrazzoTex,
+    lightTerrazzoTex,
     rugTex,
+    lightRugTex,
     notebookTex,
     skylineTex,
+    daylightSkylineTex,
     plaqueTex,
     sideCodeTex,
     youtubeLabelTex,
@@ -139,13 +149,14 @@ export function buildWorkshopWorld(initialProject: ProjectRecord): WorkshopWorld
   const architecture = new THREE.Group();
 
   // Subtle dark mirror-feel stage shadow receiver beneath floating studio
+  const groundStageMat = new THREE.MeshStandardMaterial({
+    color: '#090c12',
+    roughness: 0.65,
+    metalness: 0.3,
+  });
   const groundStage = new THREE.Mesh(
     new THREE.CircleGeometry(14, 64),
-    new THREE.MeshStandardMaterial({
-      color: '#090c12',
-      roughness: 0.65,
-      metalness: 0.3,
-    }),
+    groundStageMat,
   );
   groundStage.rotation.x = -Math.PI / 2;
   groundStage.position.y = -0.36;
@@ -160,13 +171,14 @@ export function buildWorkshopWorld(initialProject: ProjectRecord): WorkshopWorld
   architecture.add(slab);
 
   // Recessed warm amber perimeter light strip around platform base
+  const perimeterStripMat = new THREE.MeshStandardMaterial({
+    color: '#f0a352',
+    emissive: new THREE.Color('#f0a352'),
+    emissiveIntensity: 0.9,
+  });
   const perimeterStrip = new THREE.Mesh(
     new THREE.BoxGeometry(7.86, 0.035, 6.26),
-    new THREE.MeshStandardMaterial({
-      color: '#f0a352',
-      emissive: new THREE.Color('#f0a352'),
-      emissiveIntensity: 0.9,
-    }),
+    perimeterStripMat,
   );
   perimeterStrip.position.set(0, -0.02, 0);
   architecture.add(perimeterStrip);
@@ -197,10 +209,11 @@ export function buildWorkshopWorld(initialProject: ProjectRecord): WorkshopWorld
   leftWallTop.position.set(-3.78, 3.74, 0.15);
   architecture.add(leftWallTop);
 
-  // Kampala twilight skyline window pane
+  // Kampala twilight / daylight skyline window pane
+  const windowPaneMat = new THREE.MeshBasicMaterial({ map: skylineTex });
   const windowPane = new THREE.Mesh(
     new THREE.PlaneGeometry(2.26, 2.24),
-    new THREE.MeshBasicMaterial({ map: skylineTex }),
+    windowPaneMat,
   );
   windowPane.rotation.y = Math.PI / 2;
   windowPane.position.set(-3.72, 2.27, 0.15);
@@ -256,9 +269,10 @@ export function buildWorkshopWorld(initialProject: ProjectRecord): WorkshopWorld
   });
 
   // Woven studio rug
+  const rugMat = new THREE.MeshStandardMaterial({ map: rugTex, roughness: 0.95 });
   const rug = new THREE.Mesh(
     new THREE.BoxGeometry(4.4, 0.025, 3.1),
-    new THREE.MeshStandardMaterial({ map: rugTex, roughness: 0.95 }),
+    rugMat,
   );
   rug.position.set(-0.3, 0.015, 0.25);
   rug.receiveShadow = true;
@@ -1089,6 +1103,53 @@ export function buildWorkshopWorld(initialProject: ProjectRecord): WorkshopWorld
     });
   };
 
+  const setTheme = (theme: 'light' | 'dark') => {
+    const isLight = theme === 'light';
+
+    groundStageMat.color.set(isLight ? '#eef0ea' : '#090c12');
+    groundStageMat.roughness = isLight ? 0.88 : 0.65;
+    groundStageMat.metalness = isLight ? 0.04 : 0.3;
+
+    floorMat.map = isLight ? lightTerrazzoTex : terrazzoTex;
+    floorMat.roughness = isLight ? 0.6 : 0.42;
+    floorMat.metalness = isLight ? 0.05 : 0.15;
+    floorMat.needsUpdate = true;
+
+    rugMat.map = isLight ? lightRugTex : rugTex;
+    rugMat.needsUpdate = true;
+
+    wallMat.color.set(isLight ? '#f7f8f4' : '#1e2738');
+    wallMat.roughness = isLight ? 0.9 : 0.82;
+    trimMat.color.set(isLight ? '#d5dad0' : '#232c3d');
+    darkMetalMat.color.set(isLight ? '#383c34' : '#1b2230');
+
+    perimeterStripMat.color.set(isLight ? '#c9ed72' : '#f0a352');
+    perimeterStripMat.emissive.set(isLight ? '#c9ed72' : '#f0a352');
+    perimeterStripMat.emissiveIntensity = isLight ? 0.42 : 0.9;
+
+    windowPaneMat.map = isLight ? daylightSkylineTex : skylineTex;
+    windowPaneMat.needsUpdate = true;
+
+    hemiLight.color.set(isLight ? '#ffffff' : '#a8c2f0');
+    hemiLight.groundColor.set(isLight ? '#d8ddd2' : '#2b2420');
+    hemiLight.intensity = isLight ? 2.15 : 1.15;
+
+    keyLight.color.set(isLight ? '#fffdf6' : '#ffddb5');
+    keyLight.intensity = isLight ? 2.5 : 1.9;
+
+    deskLampLight.intensity = isLight ? 1.35 : 4.2;
+    notebookLight.intensity = isLight ? 1.0 : 2.4;
+    holoLight.intensity = isLight ? 1.4 : 2.9;
+    windowFill.color.set(isLight ? '#fffef9' : '#7fa2ff');
+    windowFill.intensity = isLight ? 3.8 : 3.0;
+    commsLight.intensity = isLight ? 1.1 : 2.2;
+
+    dustMat.color.set(isLight ? '#969c8e' : '#f5c78e');
+    dustMat.opacity = isLight ? 0.2 : 0.45;
+    dustMat.blending = isLight ? THREE.NormalBlending : THREE.AdditiveBlending;
+    dustMat.needsUpdate = true;
+  };
+
   return {
     root,
     interactiveMeshes,
@@ -1101,6 +1162,7 @@ export function buildWorkshopWorld(initialProject: ProjectRecord): WorkshopWorld
     },
     monitorDisplay,
     commsDisplay,
+    setTheme,
     update,
     dispose,
   };

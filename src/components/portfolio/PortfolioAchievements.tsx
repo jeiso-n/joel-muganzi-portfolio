@@ -61,7 +61,7 @@ export function PortfolioAchievements() {
       className="pf-section pf-section--tinted"
       aria-labelledby="achievements-heading"
     >
-      <div className="pf-container" id="achievements-wall">
+      <div className="pf-container" id="achievements-wall" data-scroll-3d>
         <div className="pf-section-header">
           <div>
             <div className="pf-kicker">

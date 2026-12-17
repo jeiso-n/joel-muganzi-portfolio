@@ -7,7 +7,9 @@ import {
   FileText,
   Layers,
   Monitor,
+  Moon,
   Radio,
+  Sun,
   Volume2,
   VolumeX,
   Youtube,
@@ -17,11 +19,13 @@ import type { StationId } from '../types/workshop';
 
 interface StudioHudProps {
   activeStation: StationId;
+  theme: 'light' | 'dark';
   soundEnabled: boolean;
   showHotspots: boolean;
   use3D: boolean;
   webglAvailable: boolean;
   onSelectStation: (station: StationId) => void;
+  onToggleTheme: () => void;
   onToggleSound: () => void;
   onToggleHotspots: () => void;
   onToggleRenderMode: () => void;
@@ -39,11 +43,13 @@ const DOCK_ITEMS: { id: StationId; icon: typeof Compass }[] = [
 
 export function StudioHud({
   activeStation,
+  theme,
   soundEnabled,
   showHotspots,
   use3D,
   webglAvailable,
   onSelectStation,
+  onToggleTheme,
   onToggleSound,
   onToggleHotspots,
   onToggleRenderMode,
@@ -70,6 +76,18 @@ export function StudioHud({
         </div>
 
         <div className="hud-controls">
+          <button
+            type="button"
+            className="hud-icon-btn"
+            onClick={onToggleTheme}
+            aria-label={theme === 'light' ? 'Switch 3D studio to dark mode' : 'Switch 3D studio to light mode'}
+            aria-pressed={theme === 'light'}
+            title={theme === 'light' ? 'Switch 3D Workshop to Evening Dark Mode' : 'Switch 3D Workshop to Daylight Light Mode'}
+          >
+            {theme === 'light' ? <Moon size={14} /> : <Sun size={14} />}
+            <span>{theme === 'light' ? 'Dark' : 'Light'}</span>
+          </button>
+
           {use3D && (
             <button
               type="button"

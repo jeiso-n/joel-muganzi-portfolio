@@ -115,9 +115,15 @@ test.describe('Joel Muganzi — Light Editorial Portfolio & Optional 3D Studio',
     await expect(primaryNav.getByRole('link', { name: 'Contact' })).toBeVisible();
 
     await expect(page.locator('#hero-heading')).toBeVisible();
+    await expect(page.locator('.pf-hero-3d-stage canvas')).toBeVisible();
+    await page.getByRole('tab', { name: /CAD Explode/i }).click();
+    await expect(page.locator('.pf-scroll-3d-phase')).toContainText('Exploded CAD Layers');
+    await page.getByRole('tab', { name: /Orbital AI/i }).click();
+    await expect(page.locator('.pf-scroll-3d-phase')).toContainText('Orbital AI Systems');
+    await page.getByRole('tab', { name: /Scroll Sync/i }).click();
     await expect
       .poll(() =>
-        page.locator('.pf-hero-media img').evaluate((el: HTMLImageElement) => el.naturalWidth),
+        page.locator('.pf-hero-strip-thumb').evaluate((el: HTMLImageElement) => el.naturalWidth),
       )
       .toBeGreaterThan(200);
 
@@ -283,9 +289,14 @@ test.describe('Joel Muganzi — Light Editorial Portfolio & Optional 3D Studio',
     await page.getByRole('button', { name: /Switch to light mode/i }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
-    // 10. Optional Interactive 3D Studio launches cleanly and exits back to Light Portfolio
+    // 10. Optional Interactive 3D Studio opens in Light Mode, toggles to Dark Mode & exits cleanly
     await primaryNav.getByRole('button', { name: /3D Studio/i }).click();
-    await expect(page.locator('canvas')).toBeVisible();
+    await expect(page.locator('.workshop-shell')).toHaveAttribute('data-workshop-theme', 'light');
+    await expect(page.locator('.workshop-canvas-host canvas')).toBeVisible();
+    await page.getByRole('button', { name: /Switch 3D studio to dark mode/i }).click();
+    await expect(page.locator('.workshop-shell')).toHaveAttribute('data-workshop-theme', 'dark');
+    await page.getByRole('button', { name: /Switch 3D studio to light mode/i }).click();
+    await expect(page.locator('.workshop-shell')).toHaveAttribute('data-workshop-theme', 'light');
     await page.getByRole('button', { name: /Exit 3D Studio/i }).click();
     await expect(page.locator('#hero-heading')).toBeVisible();
 
@@ -303,6 +314,12 @@ test.describe('Joel Muganzi — Light Editorial Portfolio & Optional 3D Studio',
     await page.goto('/');
 
     await expect(page.locator('#hero-heading')).toBeVisible();
+    const mobile3DCanvas = page.locator('.pf-hero-3d-stage canvas');
+    await expect(mobile3DCanvas).toBeVisible();
+    const mobileCanvasBox = await mobile3DCanvas.boundingBox();
+    expect(mobileCanvasBox?.width ?? 0).toBeGreaterThan(240);
+    expect(mobileCanvasBox?.height ?? 0).toBeGreaterThan(180);
+
     const mobileOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
     );
