@@ -6,19 +6,23 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 html,
 body,
 #root {
   width: 100%;
-  height: 100%;
+  min-height: 100%;
   margin: 0;
   padding: 0;
-  background-color: var(--bg-obsidian);
+  background-color: var(--bg-page);
   color: var(--ink-primary);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow: hidden;
+  overflow-x: hidden;
 }
 
 button,
@@ -39,7 +43,7 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-amber);
+  outline: 2px solid var(--ink-primary);
   outline-offset: 2px;
 }
 
@@ -55,13 +59,34 @@ a {
   border: 0;
 }
 
-/* ==================== APP SHELL & CANVAS ==================== */
+/* ==================== OPTIONAL 3D WORKSHOP SHELL ==================== */
 .workshop-shell {
-  position: relative;
-  width: 100%;
-  height: 100%;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
   overflow: hidden;
   background: radial-gradient(circle at 50% 35%, #161d2c 0%, #0b0e14 68%, #07090d 100%);
+  color: #f3efe6;
+  --bg-obsidian: #0b0e14;
+  --bg-deep: #111622;
+  --bg-panel: rgba(13, 17, 26, 0.92);
+  --bg-panel-solid: #101520;
+  --bg-card: rgba(23, 29, 42, 0.8);
+  --bg-card-hover: rgba(31, 40, 58, 0.92);
+  --ink-primary: #f3efe6;
+  --ink-secondary: #b7bfcf;
+  --ink-muted: #7f8a9f;
+  --accent-amber: #c9ed72;
+  --accent-amber-soft: rgba(201, 237, 114, 0.16);
+  --accent-emerald: #38d9a9;
+  --accent-emerald-soft: rgba(56, 217, 169, 0.14);
+  --accent-cobalt: #c9ed72;
+  --accent-cobalt-soft: rgba(201, 237, 114, 0.14);
+  --border-subtle: rgba(243, 239, 230, 0.12);
+  --border-warm: rgba(201, 237, 114, 0.34);
+  --border-strong: rgba(201, 237, 114, 0.56);
+  --shadow-panel: 0 24px 64px rgba(0, 0, 0, 0.55);
 }
 
 .workshop-canvas-host {

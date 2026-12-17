@@ -25,6 +25,7 @@ interface StudioHudProps {
   onToggleSound: () => void;
   onToggleHotspots: () => void;
   onToggleRenderMode: () => void;
+  onExit3D?: () => void;
 }
 
 const DOCK_ITEMS: { id: StationId; icon: typeof Compass }[] = [
@@ -46,6 +47,7 @@ export function StudioHud({
   onToggleSound,
   onToggleHotspots,
   onToggleRenderMode,
+  onExit3D,
 }: StudioHudProps) {
   return (
     <>
@@ -101,6 +103,17 @@ export function StudioHud({
             >
               {use3D ? <Layers size={14} /> : <Box size={14} />}
               <span>{use3D ? '2D View' : '3D View'}</span>
+            </button>
+          )}
+
+          {onExit3D && (
+            <button
+              type="button"
+              className="hud-icon-btn is-active"
+              onClick={onExit3D}
+              title="Return to the main Light Editorial Portfolio"
+            >
+              <span>Exit 3D Studio</span>
             </button>
           )}
         </div>

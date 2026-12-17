@@ -1,8 +1,8 @@
-# Joel's Digital Workshop — Interactive 3D Developer Portfolio
+# Joel Muganzi — Modern Light Editorial Portfolio & Optional 3D Digital Workshop
 
-An interactive 3D engineering studio portfolio for **Joel Muganzi** (`@jeiso-n`), built with React, TypeScript, Vite, Three.js, and GSAP.
+A bright, clean, light-mode-first developer portfolio for **Joel Muganzi** (`@jeiso-n`), built with React 19, TypeScript, Vite 6, Three.js (lazy-loaded on demand), and GSAP.
 
-The portfolio communicates one clear engineering identity: building useful software, exploring AI-assisted development through structured and secure workflows, studying Software Engineering at Victoria University alongside independent cybersecurity fundamentals learning, bringing a Blender-inspired 3D creative sensibility to interactive web experiences, and helping beginners learn technology on YouTube.
+The default experience uses a refined studio light palette (`#F8F9F6` canvas, `#FFFFFF` cards, `#20221D` charcoal ink, `#686B63` muted secondary ink, `#C9ED72` signature lime accent, `#E9ECE6` architectural borders), with an optional Dark Mode toggle and an on-demand interactive **3D Digital Workshop** launcher (`3D Studio` / `#3d-workshop`).
 
 ## Interactive Stations
 
@@ -66,21 +66,23 @@ src/
 ├── types/workshop.ts               # Shared TypeScript interfaces
 ├── data/                           # portfolio.ts, expandedWork.ts, youtube.ts, badges.ts
 ├── styles/
-│   ├── tokens.css                  # Design tokens & typography
-│   └── global.css                  # Responsive HUD, editorial drawers, intro & 2D Studio Mode
+│   ├── tokens.css                  # Light-mode-default design tokens (#F8F9F6 / #FFFFFF / #20221D / #C9ED72) + Dark Mode
+│   ├── portfolio.css               # Light editorial layout, cards, responsive grids & badge modal styles
+│   └── global.css                  # Base resets + scoped optional 3D Workshop HUD/drawer styles
 ├── experience/
-│   ├── WorkshopExperience.ts       # Three.js renderer, OrbitControls, GSAP camera rig, raycasting
+│   ├── WorkshopExperience.ts       # Three.js renderer, OrbitControls, GSAP camera rig, raycasting (lazy-loaded)
 │   ├── workshopWorld.ts            # Procedural architectural 3D studio, glowing YouTube sign & 3D badge wall
 │   ├── textures.ts                 # Procedural studio textures + live WebP preview canvas on 3D workstation monitor
 │   ├── shaders.ts                  # Custom GLSL hologram core & rising coffee steam shaders
 │   └── soundEngine.ts              # Zero-asset Web Audio chill ambient music & tactile audio feedback
 └── components/
-    ├── WorkshopCanvas.tsx          # Lazy-loaded Three.js canvas + spatial hotspot pins
-    ├── IntroOverlay.tsx            # Cinematic loading sequence with Start Experience & Skip Intro
-    ├── StudioHud.tsx               # Top controls (Pins, Music, 2D/3D View) + bottom Station Dock
-    ├── StationDrawer.tsx           # Accessible slide-in editorial panel with 1-click Copy Link button
-    ├── FallbackStudioView.tsx      # Lightweight 2D Studio Mode (automatic if WebGL unavailable)
-    └── sections/                   # ProjectsSection, AboutSection, AchievementsSection, TechSection, YouTubeSection, ContactSection
+    ├── portfolio/                  # Navbar, HeroSection, PortfolioProjects, PortfolioAbout, PortfolioSkills, PortfolioAchievements, PortfolioYouTube, PortfolioContact, PortfolioFooter
+    ├── WorkshopCanvas.tsx          # Lazy-loaded Three.js canvas + spatial hotspot pins (on-demand 3D Studio)
+    ├── IntroOverlay.tsx            # Optional 3D Workshop intro overlay
+    ├── StudioHud.tsx               # 3D Studio controls (Pins, Music, 2D/3D View, Exit 3D Studio) + Station Dock
+    ├── StationDrawer.tsx           # 3D Studio editorial panel with 1-click Copy Link button
+    ├── FallbackStudioView.tsx      # 2D studio directory fallback inside 3D mode
+    └── sections/                   # 3D Workshop station drawers (Projects, About, Achievements, Tech, YouTube, Contact)
 e2e/
 └── workshop.spec.ts                # Playwright E2E, hash deep-link & publicEnv validation suite
 ```

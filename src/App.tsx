@@ -3,6 +3,15 @@ import { FallbackStudioView } from './components/FallbackStudioView';
 import { IntroOverlay } from './components/IntroOverlay';
 import { StationDrawer } from './components/StationDrawer';
 import { StudioHud } from './components/StudioHud';
+import { HeroSection } from './components/portfolio/HeroSection';
+import { Navbar } from './components/portfolio/Navbar';
+import { PortfolioAbout } from './components/portfolio/PortfolioAbout';
+import { PortfolioAchievements } from './components/portfolio/PortfolioAchievements';
+import { PortfolioContact } from './components/portfolio/PortfolioContact';
+import { PortfolioFooter } from './components/portfolio/PortfolioFooter';
+import { PortfolioProjects } from './components/portfolio/PortfolioProjects';
+import { PortfolioSkills } from './components/portfolio/PortfolioSkills';
+import { PortfolioYouTube } from './components/portfolio/PortfolioYouTube';
 import { AboutSection } from './components/sections/AboutSection';
 import { ContactSection } from './components/sections/ContactSection';
 import { ProjectsSection } from './components/sections/ProjectsSection';
@@ -24,9 +33,23 @@ import type {
   StationId,
   WorkstationCategory,
 } from './types/workshop';
-import { buildWorkshopHash, parseWorkshopHash } from './utils/workshopHash';
+import {
+  buildWorkshopHash,
+  parseWorkshopHash,
+  type EditorialSectionId,
+} from './utils/workshopHash';
 
 const WorkshopCanvas = lazy(() => import('./components/WorkshopCanvas'));
+
+const OBSERVED_SECTIONS: EditorialSectionId[] = [
+  'home',
+  'projects',
+  'about',
+  'skills',
+  'achievements',
+  'youtube',
+  'contact',
+];
 
 export function App() {
   const webglAvailable = useMemo(() => detectWebGLSupport(), []);
@@ -39,13 +62,23 @@ export function App() {
     () => (typeof window !== 'undefined' ? parseWorkshopHash(window.location.hash) : null),
     [],
   );
-  const startsAtDeepLink = Boolean(initialDeepLink && initialDeepLink.station !== 'overview');
 
+  // Light mode is strictly the default experience
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [show3DWorkshop, setShow3DWorkshop] = useState(
+    Boolean(initialDeepLink?.open3D && webglAvailable),
+  );
+  const [activeEditorialSection, setActiveEditorialSection] = useState<EditorialSectionId>(
+    initialDeepLink?.editorialSection ?? 'home',
+  );
+  const [highlightedProjectId, setHighlightedProjectId] = useState<ProjectKey | null>(null);
+
+  // Preserved 3D Workshop state (mounted lazily only when the user launches 3D Studio)
   const [use3D, setUse3D] = useState(webglAvailable);
   const [sceneReady, setSceneReady] = useState(!webglAvailable);
   const [loadProgress, setLoadProgress] = useState(webglAvailable ? 24 : 100);
-  const [entered, setEntered] = useState(startsAtDeepLink);
-  const [skipIntroMotion, setSkipIntroMotion] = useState(startsAtDeepLink);
+  const [entered3D, setEntered3D] = useState(Boolean(initialDeepLink?.open3D));
+  const [skipIntroMotion, setSkipIntroMotion] = useState(Boolean(initialDeepLink?.open3D));
 
   const [activeStation, setActiveStation] = useState<StationId>(
     initialDeepLink?.station ?? 'overview',
@@ -67,6 +100,92 @@ export function App() {
   const [showHotspots, setShowHotspots] = useState(true);
   const [soundEnabled, setSoundEnabled] = useState(false);
 
+  // Apply light/dark theme attribute cleanly across document root
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  // Honor deep-link section hash on initial page load in Editorial Mode
+  useEffect(() => {
+    if (show3DWorkshop || !initialDeepLink || initialDeepLink.editorialSection === 'home') return;
+    const targetEl = document.getElementById(initialDeepLink.editorialSection);
+    if (targetEl) {
+      window.requestAnimationFrame(() => {
+        targetEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+      });
+    }
+  }, [initialDeepLink, show3DWorkshop]);
+
+  // Subtle scroll-spy to keep sticky navbar active state accurate
+  useEffect(() => {
+    if (show3DWorkshop || typeof IntersectionObserver === 'undefined') return;
+
+    const elements = OBSERVED_SECTIONS.map((id) => document.getElementById(id)).filter(
+      (el): el is HTMLElement => Boolean(el),
+    );
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActiveEditorialSection(visible[0].target.id as EditorialSectionId);
+        }
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.3, 0.6] },
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [show3DWorkshop]);
+
+  // Respond to manual URL hash edits or browser navigation
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onHashChange = () => {
+      const target = parseWorkshopHash(window.location.hash);
+      if (!target) {
+        if (window.location.hash === '') {
+          setShow3DWorkshop(false);
+          setActiveEditorialSection('home');
+        }
+        return;
+      }
+
+      if (target.workstationCategory) {
+        setWorkstationCategory(target.workstationCategory);
+      }
+
+      if (target.open3D && webglAvailable) {
+        setShow3DWorkshop(true);
+        setSkipIntroMotion(true);
+        setEntered3D(true);
+        setActiveStation('overview');
+        return;
+      }
+
+      if (show3DWorkshop) {
+        if (target.focusAchievements) {
+          setAboutHashTarget('achievements');
+          setFocusAchievements(true);
+        } else {
+          setAboutHashTarget('about');
+        }
+        setActiveStation(target.station);
+        setHoveredStation(null);
+      } else {
+        setActiveEditorialSection(target.editorialSection);
+        const el = document.getElementById(target.editorialSection);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, [show3DWorkshop, webglAvailable]);
+
   const activeProject = useMemo(
     () => PROJECTS.find((p) => p.id === selectedProjectId) ?? PROJECTS[0],
     [selectedProjectId],
@@ -86,8 +205,9 @@ export function App() {
     return projectToMonitorPayload(activeProject);
   }, [activeProject, selectedWebsiteId, workstationCategory]);
 
-  // Smooth staged loader progress while the 3D workshop initializes
+  // Staged loader progress only while 3D workshop is open
   useEffect(() => {
+    if (!show3DWorkshop) return;
     if (!use3D) {
       setSceneReady(true);
       setLoadProgress(100);
@@ -101,13 +221,80 @@ export function App() {
       setLoadProgress((prev) => (prev < 88 ? prev + 14 : prev));
     }, 110);
     return () => window.clearInterval(timer);
-  }, [sceneReady, use3D]);
+  }, [sceneReady, use3D, show3DWorkshop]);
 
   useEffect(() => {
     const sound = soundRef.current;
     return () => {
       sound?.dispose();
     };
+  }, []);
+
+  const handleEditorialNavigate = useCallback((section: EditorialSectionId) => {
+    setActiveEditorialSection(section);
+    const nextHash = section === 'home' ? '' : `#${section}`;
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${window.location.search}${nextHash}`,
+    );
+    if (section === 'home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    document.getElementById(section)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  const handleSelectEditorialCategory = useCallback((category: WorkstationCategory) => {
+    setWorkstationCategory(category);
+    const hash = buildWorkshopHash('projects', category, false);
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${window.location.search}${hash}`,
+    );
+  }, []);
+
+  const handleOpenProjectFromSkills = useCallback((projectId: ProjectKey) => {
+    setWorkstationCategory('software');
+    setSelectedProjectId(projectId);
+    setHighlightedProjectId(projectId);
+    window.setTimeout(() => {
+      document.getElementById(`project-${projectId}`)?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+    }, 60);
+    window.setTimeout(() => {
+      setHighlightedProjectId((current) => (current === projectId ? null : current));
+    }, 2400);
+  }, []);
+
+  const handleLaunch3D = useCallback(() => {
+    setShow3DWorkshop(true);
+    setUse3D(webglAvailable);
+    setSceneReady(!webglAvailable);
+    setLoadProgress(webglAvailable ? 24 : 100);
+    setEntered3D(true);
+    setSkipIntroMotion(false);
+    setActiveStation('overview');
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${window.location.search}#3d-workshop`,
+    );
+  }, [webglAvailable]);
+
+  const handleExit3D = useCallback(() => {
+    setSoundEnabled(false);
+    soundRef.current?.setEnabled(false, false);
+    setActiveStation('overview');
+    setShow3DWorkshop(false);
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${window.location.search}`,
+    );
   }, []);
 
   const handleSelectStation = useCallback((station: StationId) => {
@@ -145,58 +332,16 @@ export function App() {
     [activeStation, workstationCategory, aboutHashTarget],
   );
 
-  // Sync URL hash with active workshop station so visitors can copy/share direct section links
-  useEffect(() => {
-    if (!entered || typeof window === 'undefined') return;
-    const nextUrl = currentShareHash
-      ? `${window.location.pathname}${window.location.search}${currentShareHash}`
-      : `${window.location.pathname}${window.location.search}`;
-    if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== nextUrl) {
-      window.history.replaceState(null, '', nextUrl);
-    }
-  }, [entered, currentShareHash]);
-
-  // Respond to manual hash edits or browser navigation
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const onHashChange = () => {
-      const target = parseWorkshopHash(window.location.hash);
-      if (!target) {
-        if (window.location.hash === '') {
-          setAboutHashTarget('about');
-          setActiveStation('overview');
-        }
-        return;
-      }
-      setSkipIntroMotion(true);
-      setEntered(true);
-      if (target.workstationCategory) {
-        setWorkstationCategory(target.workstationCategory);
-      }
-      if (target.focusAchievements) {
-        setAboutHashTarget('achievements');
-        setFocusAchievements(true);
-      } else {
-        setAboutHashTarget('about');
-      }
-      setActiveStation(target.station);
-      setHoveredStation(null);
-    };
-
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
-
   const handleStartExperience = useCallback(() => {
     setSkipIntroMotion(false);
-    setEntered(true);
+    setEntered3D(true);
     setSoundEnabled(true);
     soundRef.current?.setEnabled(true, false);
   }, []);
 
   const handleSkipIntro = useCallback(() => {
     setSkipIntroMotion(true);
-    setEntered(true);
+    setEntered3D(true);
   }, []);
 
   const handleYouTubeSignClick = useCallback(() => {
@@ -213,9 +358,9 @@ export function App() {
     });
   }, []);
 
-  // Keyboard navigation shortcuts once inside the workshop
+  // Keyboard navigation shortcuts inside optional 3D Workshop
   useEffect(() => {
-    if (!entered) return;
+    if (!show3DWorkshop || !entered3D) return;
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (
@@ -244,110 +389,162 @@ export function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [entered, handleSelectStation]);
+  }, [show3DWorkshop, entered3D, handleSelectStation]);
 
-  const statusText = sceneReady
-    ? 'WORKSHOP READY · CLICK START TO ENTER'
-    : loadProgress < 55
-      ? 'CALIBRATING STUDIO LIGHTING'
-      : 'ASSEMBLING WORKSTATION & DISPLAYS';
+  // Optional Interactive 3D Digital Workshop Mode (launched on demand)
+  if (show3DWorkshop) {
+    const statusText = sceneReady
+      ? 'WORKSHOP READY · CLICK START TO ENTER'
+      : loadProgress < 55
+        ? 'CALIBRATING STUDIO LIGHTING'
+        : 'ASSEMBLING WORKSTATION & DISPLAYS';
 
-  return (
-    <div className="workshop-shell">
-      {use3D ? (
-        <Suspense fallback={null}>
-          <WorkshopCanvas
-            sound={soundRef.current}
-            entered={entered}
-            skipIntroMotion={skipIntroMotion}
-            activeStation={activeStation}
-            monitorContent={monitorContent}
-            showHotspots={showHotspots}
-            hoveredStation={hoveredStation}
-            onReady={() => setSceneReady(true)}
+    return (
+      <div className="workshop-shell">
+        {use3D ? (
+          <Suspense fallback={null}>
+            <WorkshopCanvas
+              sound={soundRef.current}
+              entered={entered3D}
+              skipIntroMotion={skipIntroMotion}
+              activeStation={activeStation}
+              monitorContent={monitorContent}
+              showHotspots={showHotspots}
+              hoveredStation={hoveredStation}
+              onReady={() => setSceneReady(true)}
+              onSelectStation={handleSelectStation}
+              onHoverStation={setHoveredStation}
+              onYouTubeSignClick={handleYouTubeSignClick}
+            />
+          </Suspense>
+        ) : (
+          <FallbackStudioView
+            webglAvailable={webglAvailable}
             onSelectStation={handleSelectStation}
-            onHoverStation={setHoveredStation}
-            onYouTubeSignClick={handleYouTubeSignClick}
+            onOpenWorkstationCategory={handleOpenWorkstationCategory}
+            onOpenAchievements={handleOpenAchievements}
+            onEnable3D={() => {
+              setSceneReady(false);
+              setUse3D(true);
+            }}
           />
-        </Suspense>
-      ) : (
-        <FallbackStudioView
-          webglAvailable={webglAvailable}
-          onSelectStation={handleSelectStation}
-          onOpenWorkstationCategory={handleOpenWorkstationCategory}
-          onOpenAchievements={handleOpenAchievements}
-          onEnable3D={() => {
-            setSceneReady(false);
-            setUse3D(true);
-          }}
-        />
-      )}
+        )}
 
-      <IntroOverlay
-        visible={!entered}
-        progress={loadProgress}
-        statusText={statusText}
-        sceneReady={sceneReady}
+        <IntroOverlay
+          visible={!entered3D}
+          progress={loadProgress}
+          statusText={statusText}
+          sceneReady={sceneReady}
+          webglAvailable={webglAvailable}
+          onStart={handleStartExperience}
+          onSkip={handleSkipIntro}
+        />
+
+        {entered3D && (
+          <StudioHud
+            activeStation={activeStation}
+            soundEnabled={soundEnabled}
+            showHotspots={showHotspots}
+            use3D={use3D}
+            webglAvailable={webglAvailable}
+            onSelectStation={handleSelectStation}
+            onToggleSound={handleToggleSound}
+            onToggleHotspots={() => setShowHotspots((v) => !v)}
+            onToggleRenderMode={() => {
+              setActiveStation('overview');
+              setUse3D((prev) => !prev);
+            }}
+            onExit3D={handleExit3D}
+          />
+        )}
+
+        {entered3D && activeStation !== 'overview' && (
+          <StationDrawer
+            stationId={activeStation}
+            shareHash={currentShareHash}
+            onClose={() => handleSelectStation('overview')}
+          >
+            {activeStation === 'projects' && (
+              <ProjectsSection
+                activeCategory={workstationCategory}
+                onSelectCategory={(cat) => {
+                  soundRef.current?.playSelect();
+                  setWorkstationCategory(cat);
+                }}
+                selectedProjectId={selectedProjectId}
+                onSelectProject={(id) => {
+                  soundRef.current?.playSelect();
+                  setSelectedProjectId(id);
+                }}
+                selectedWebsiteId={selectedWebsiteId}
+                onSelectWebsite={(id) => {
+                  soundRef.current?.playSelect();
+                  setSelectedWebsiteId(id);
+                }}
+              />
+            )}
+            {activeStation === 'about' && (
+              <AboutSection
+                focusAchievements={focusAchievements}
+                onConsumedAchievementsFocus={() => setFocusAchievements(false)}
+              />
+            )}
+            {activeStation === 'tech' && (
+              <TechSection onOpenProject={handleOpenProjectFromTech} />
+            )}
+            {activeStation === 'youtube' && <YouTubeSection />}
+            {activeStation === 'contact' && <ContactSection />}
+          </StationDrawer>
+        )}
+      </div>
+    );
+  }
+
+  // Primary Default Experience: Modern Light Editorial Studio Portfolio
+  return (
+    <div className="portfolio-app">
+      <Navbar
+        activeSection={activeEditorialSection}
+        theme={theme}
         webglAvailable={webglAvailable}
-        onStart={handleStartExperience}
-        onSkip={handleSkipIntro}
+        onNavigate={handleEditorialNavigate}
+        onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+        onLaunch3D={handleLaunch3D}
       />
 
-      {entered && (
-        <StudioHud
-          activeStation={activeStation}
-          soundEnabled={soundEnabled}
-          showHotspots={showHotspots}
-          use3D={use3D}
+      <main>
+        <HeroSection
           webglAvailable={webglAvailable}
-          onSelectStation={handleSelectStation}
-          onToggleSound={handleToggleSound}
-          onToggleHotspots={() => setShowHotspots((v) => !v)}
-          onToggleRenderMode={() => {
-            setActiveStation('overview');
-            setUse3D((prev) => !prev);
-          }}
+          onNavigate={handleEditorialNavigate}
+          onLaunch3D={handleLaunch3D}
         />
-      )}
 
-      {entered && activeStation !== 'overview' && (
-        <StationDrawer
-          stationId={activeStation}
-          shareHash={currentShareHash}
-          onClose={() => handleSelectStation('overview')}
-        >
-          {activeStation === 'projects' && (
-            <ProjectsSection
-              activeCategory={workstationCategory}
-              onSelectCategory={(cat) => {
-                soundRef.current?.playSelect();
-                setWorkstationCategory(cat);
-              }}
-              selectedProjectId={selectedProjectId}
-              onSelectProject={(id) => {
-                soundRef.current?.playSelect();
-                setSelectedProjectId(id);
-              }}
-              selectedWebsiteId={selectedWebsiteId}
-              onSelectWebsite={(id) => {
-                soundRef.current?.playSelect();
-                setSelectedWebsiteId(id);
-              }}
-            />
-          )}
-          {activeStation === 'about' && (
-            <AboutSection
-              focusAchievements={focusAchievements}
-              onConsumedAchievementsFocus={() => setFocusAchievements(false)}
-            />
-          )}
-          {activeStation === 'tech' && (
-            <TechSection onOpenProject={handleOpenProjectFromTech} />
-          )}
-          {activeStation === 'youtube' && <YouTubeSection />}
-          {activeStation === 'contact' && <ContactSection />}
-        </StationDrawer>
-      )}
+        <PortfolioProjects
+          activeCategory={workstationCategory}
+          highlightedProjectId={highlightedProjectId}
+          onSelectCategory={handleSelectEditorialCategory}
+        />
+
+        <PortfolioAbout
+          webglAvailable={webglAvailable}
+          onLaunch3D={handleLaunch3D}
+          onNavigate={handleEditorialNavigate}
+        />
+
+        <PortfolioSkills onOpenProject={handleOpenProjectFromSkills} />
+
+        <PortfolioAchievements />
+
+        <PortfolioYouTube />
+
+        <PortfolioContact />
+      </main>
+
+      <PortfolioFooter
+        webglAvailable={webglAvailable}
+        onNavigate={handleEditorialNavigate}
+        onLaunch3D={handleLaunch3D}
+      />
     </div>
   );
 }

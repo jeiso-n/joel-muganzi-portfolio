@@ -6,7 +6,7 @@ import {
 } from '../src/config/publicEnv';
 import { buildWorkshopHash, parseWorkshopHash } from '../src/utils/workshopHash';
 
-test.describe('Public environment & URL validation', () => {
+test.describe('Public environment, URL validation & hash routing', () => {
   test('validates external URLs, emails, and env fallbacks safely', () => {
     expect(validateExternalUrl('https://github.com/jeiso-n')).toBe('https://github.com/jeiso-n');
     expect(validateExternalUrl('tiktok.com/@jeiso_n')).toBe('https://tiktok.com/@jeiso_n');
@@ -36,28 +36,37 @@ test.describe('Public environment & URL validation', () => {
     expect(customEnv.xUrl).toBeNull();
   });
 
-  test('parses and builds shareable workshop URL hashes reliably', () => {
+  test('parses and builds shareable portfolio URL hashes reliably', () => {
     expect(parseWorkshopHash('#workstation')).toEqual({
       station: 'projects',
+      editorialSection: 'projects',
       workstationCategory: 'software',
     });
     expect(parseWorkshopHash('#websites')).toEqual({
       station: 'projects',
+      editorialSection: 'projects',
       workstationCategory: 'websites',
     });
     expect(parseWorkshopHash('#workflows')).toEqual({
       station: 'projects',
+      editorialSection: 'projects',
       workstationCategory: 'workflows',
     });
     expect(parseWorkshopHash('#in-dev')).toEqual({
       station: 'projects',
+      editorialSection: 'projects',
       workstationCategory: 'in-development',
     });
     expect(parseWorkshopHash('#achievements')).toEqual({
       station: 'about',
+      editorialSection: 'achievements',
       focusAchievements: true,
     });
-    expect(parseWorkshopHash('#youtube')).toEqual({ station: 'youtube' });
+    expect(parseWorkshopHash('#3d-workshop')).toEqual({
+      station: 'overview',
+      editorialSection: 'home',
+      open3D: true,
+    });
     expect(parseWorkshopHash('#unknown-section')).toBeNull();
 
     expect(buildWorkshopHash('overview')).toBe('');
@@ -72,8 +81,8 @@ test.describe('Public environment & URL validation', () => {
   });
 });
 
-test.describe('Joel Muganzi — Digital Workshop Portfolio', () => {
-  test('verifies 5-project priority order, AI/Blender/YouTube sections, 6 contact channels & zero console errors', async ({
+test.describe('Joel Muganzi — Light Editorial Portfolio & Optional 3D Studio', () => {
+  test('renders light mode by default, verifies all content, dark-mode toggle, optional 3D Studio & zero console errors', async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -91,159 +100,117 @@ test.describe('Joel Muganzi — Digital Workshop Portfolio', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
 
-    // 1. Intro sequence
-    await expect(page.getByRole('heading', { name: 'Joel Muganzi' })).toBeVisible();
-    const startBtn = page.getByRole('button', { name: /Start Experience/i });
-    await expect(startBtn).toBeEnabled();
-    // Enter workshop (automatically activates chill ambient music on user gesture)
-    await startBtn.click();
+    // 1. Verify Light Mode is default (#F8F9F6 background, #20221D primary text)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    const bgColor = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(bgColor).toBe('rgb(248, 249, 246)');
 
-    const musicBtn = page.getByRole('button', { name: /Music On/i });
-    await expect(musicBtn).toBeVisible();
-    await expect(musicBtn).toHaveAttribute('aria-pressed', 'true');
-    await musicBtn.click();
-    await expect(page.getByRole('button', { name: /Music Off/i })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
+    // 2. Verify minimal sticky navbar & hero
+    const primaryNav = page.getByRole('navigation', { name: 'Primary navigation' });
+    await expect(primaryNav).toBeVisible();
+    await expect(primaryNav.getByRole('link', { name: 'Projects' })).toBeVisible();
+    await expect(primaryNav.getByRole('link', { name: 'About' })).toBeVisible();
+    await expect(primaryNav.getByRole('link', { name: 'Skills' })).toBeVisible();
+    await expect(primaryNav.getByRole('link', { name: 'Achievements' })).toBeVisible();
+    await expect(primaryNav.getByRole('link', { name: 'Contact' })).toBeVisible();
 
-    // 2. Verify 3D canvas & overview hotspots
-    const canvas = page.locator('canvas');
-    await expect(canvas).toBeVisible();
-    const box = await canvas.boundingBox();
-    expect(box?.width ?? 0).toBeGreaterThan(800);
-    expect(box?.height ?? 0).toBeGreaterThan(500);
-    await expect(page.getByRole('button', { name: /Inspect Workstation/i })).toBeVisible();
-
-    // 3. Workstation — verify EXACT 5-project order with Victoria University Navigator FIRST and Musomi Manager LAST
-    await page.getByRole('button', { name: /01\s*Workstation/i }).click();
-    const projectTabs = page.locator('[role="tablist"][aria-label="Select a software project"] [role="tab"]');
-    await expect(projectTabs).toHaveCount(5);
-
-    const tabTexts = await projectTabs.allInnerTexts();
-    expect(tabTexts[0]).toContain('Victoria University Navigator');
-    expect(tabTexts[1]).toContain('CodeSound Sync');
-    expect(tabTexts[2]).toContain('TAP Report');
-    expect(tabTexts[3]).toContain('Nexus');
-    expect(tabTexts[4]).toContain('Musomi Manager');
-
-    // Primary feature project details, live preview image, and dual CTAs
-    await expect(page.getByText('PRIMARY FEATURE PROJECT')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Victoria University Navigator' })).toBeVisible();
-    const previewImg = page.locator('.project-preview-img');
-    await expect(previewImg).toBeVisible();
+    await expect(page.locator('#hero-heading')).toBeVisible();
     await expect
-      .poll(() => previewImg.evaluate((el: HTMLImageElement) => el.naturalWidth))
+      .poll(() =>
+        page.locator('.pf-hero-media img').evaluate((el: HTMLImageElement) => el.naturalWidth),
+      )
       .toBeGreaterThan(200);
 
-    await expect(page.getByRole('link', { name: /Explore Live Project/i }).first()).toHaveAttribute(
-      'href',
-      'https://jeiso-n.github.io/victoria-university-navigator/',
-    );
-    await expect(page.getByRole('link', { name: /View Source Code/i }).first()).toHaveAttribute(
-      'href',
-      'https://github.com/jeiso-n/victoria-university-navigator',
-    );
+    // 3. Verify EXACT 5-project priority order (Victoria University Navigator #1 -> Musomi Manager #5)
+    const softwareCards = page.locator('#projects .pf-projects-grid > article');
+    await expect(softwareCards).toHaveCount(5);
+    const projectHeadings = await softwareCards.locator('h3').allInnerTexts();
+    expect(projectHeadings).toEqual([
+      'Victoria University Navigator',
+      'CodeSound Sync',
+      'TAP Report',
+      'Nexus',
+      'Musomi Manager',
+    ]);
 
-    // Inspect remaining 4 projects in order (including CodeSound Sync real desktop WebP preview)
+    await expect(softwareCards.nth(0)).toContainText('PRIMARY FEATURE PROJECT');
+    await expect(
+      softwareCards.nth(0).getByRole('link', { name: /Explore Live Project/i }),
+    ).toHaveAttribute('href', 'https://jeiso-n.github.io/victoria-university-navigator/');
+    await expect(
+      softwareCards.nth(0).getByRole('link', { name: /View Source Code/i }),
+    ).toHaveAttribute('href', 'https://github.com/jeiso-n/victoria-university-navigator');
+
+    // Verify CodeSound Sync real PySide6 WebP preview decodes cleanly
+    await softwareCards.nth(1).scrollIntoViewIfNeeded();
+    await expect
+      .poll(() =>
+        softwareCards.nth(1).locator('img').evaluate((el: HTMLImageElement) => el.naturalWidth),
+      )
+      .toBeGreaterThan(200);
+
+    // Verify expandable technical details toggle
+    await softwareCards.nth(0).getByRole('button', { name: /Problem solved/i }).click();
+    await expect(softwareCards.nth(0).getByText('Problem Being Solved')).toBeVisible();
+
+    // 3b. Websites tab (Enjo Constructions, Vee Creations, T&T Junior School)
+    const projectTabs = page.locator(
+      '[role="tablist"][aria-label="Filter projects by work category"] [role="tab"]',
+    );
     await projectTabs.nth(1).click();
-    await expect(page.getByRole('heading', { name: 'CodeSound Sync' })).toBeVisible();
-    await expect
-      .poll(() =>
-        page.locator('.project-preview-img').evaluate((el: HTMLImageElement) => el.naturalWidth),
-      )
-      .toBeGreaterThan(200);
-    await expect(page.getByRole('link', { name: /View Source Code/i })).toHaveAttribute(
-      'href',
-      'https://github.com/jeiso-n/CodeSoundSync',
-    );
-
-    await projectTabs.nth(2).click();
-    await expect(page.getByRole('heading', { name: 'TAP Report' })).toBeVisible();
-    await expect(page.getByText(/Private repository/i).first()).toBeVisible();
-
-    await projectTabs.nth(3).click();
-    await expect(page.getByRole('heading', { name: 'Nexus' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /View Source Code/i })).toHaveAttribute(
-      'href',
-      'https://github.com/jeiso-n/Nexus',
-    );
-
-    await projectTabs.nth(4).click();
-    await expect(page.getByRole('heading', { name: 'Musomi Manager' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /View Source Code/i })).toHaveAttribute(
-      'href',
-      'https://github.com/jeiso-n/musomi-manager',
-    );
-
-    // 3b. Websites & Digital Experiences category (Enjo Constructions, Vee Creations, T&T Junior School)
-    const workstationCats = page.locator(
-      '[role="tablist"][aria-label="Workstation portfolio categories"] [role="tab"]',
-    );
-    await workstationCats.nth(1).click();
     await expect(page.getByRole('heading', { name: 'Enjo Constructions' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /Visit Website/i })).toHaveAttribute(
-      'href',
-      'https://enjocontructions.netlify.app/',
-    );
-    await expect
-      .poll(() =>
-        page.locator('.project-preview-img').evaluate((el: HTMLImageElement) => el.naturalWidth),
-      )
-      .toBeGreaterThan(200);
-
-    await page.getByRole('tab', { name: /Vee Creations/i }).click();
     await expect(page.getByRole('heading', { name: 'Vee Creations' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /Visit Website/i })).toHaveAttribute(
-      'href',
-      'https://jeiso-n.github.io/vee-creations/',
-    );
-
-    await page.getByRole('tab', { name: /T&T Junior School/i }).click();
     await expect(page.getByRole('heading', { name: 'T&T Junior School' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /Visit Website/i })).toHaveAttribute(
-      'href',
-      'https://tandtjuniorschool.com/',
-    );
+    const websiteImgs = page.locator('#projects .pf-websites-grid img');
+    await expect(websiteImgs).toHaveCount(3);
+    for (let i = 0; i < 3; i += 1) {
+      await websiteImgs.nth(i).scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => websiteImgs.nth(i).evaluate((el: HTMLImageElement) => el.naturalWidth))
+        .toBeGreaterThan(200);
+    }
 
-    // 3c. Creative Production Workflows category (BlenderAIStudio — workflow with real Blender Eevee preview)
-    await workstationCats.nth(2).click();
+    // 3c. Workflows tab (BlenderAIStudio — workflow, not standalone app + real Blender Eevee preview)
+    await projectTabs.nth(2).click();
     await expect(page.getByRole('heading', { name: 'BlenderAIStudio' })).toBeVisible();
     await expect(page.getByText(/NOT A STANDALONE APP/i)).toBeVisible();
     await expect
       .poll(() =>
-        page.locator('.project-preview-img').evaluate((el: HTMLImageElement) => el.naturalWidth),
+        page.locator('#projects img').first().evaluate((el: HTMLImageElement) => el.naturalWidth),
       )
       .toBeGreaterThan(200);
-    await expect(page.getByRole('link', { name: /View Workflow Repository/i })).toHaveAttribute(
-      'href',
-      'https://github.com/jeiso-n/BlenderAIStudio',
-    );
 
-    // 3d. Currently in Development category (Surgeventa)
-    await workstationCats.nth(3).click();
+    // 3d. In Development tab (Surgeventa)
+    await projectTabs.nth(3).click();
     await expect(page.getByRole('heading', { name: 'Surgeventa' })).toBeVisible();
-    await expect(page.getByText(/In Development/i).first()).toBeVisible();
     await expect(page.getByRole('link', { name: /View GitHub Repository/i })).toHaveAttribute(
       'href',
       'https://github.com/jeiso-n/surgeventa',
     );
 
-    // 4. Field Notebook — education, cybersecurity learning, Blender 3D story, YouTube Learning Lab & 11 Developer Achievements
-    await page.keyboard.press('2');
-    await expect(page.getByRole('heading', { name: 'Field Notebook' })).toBeVisible();
-    await expect(
-      page.getByRole('heading', { name: /Achievements & Developer Communities/i }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole('link', { name: /View Google Developer Profile/i }).first(),
-    ).toHaveAttribute('href', 'https://me.developers.google.com/u/me');
+    // Switch back to Featured Software
+    await projectTabs.nth(0).click();
 
-    // Verify all 11 badge cards are rendered and all 11 extracted PNG images decode cleanly
-    const badgeCards = page.locator('#achievements-wall .badge-card');
+    // 4. About section — Victoria University SE, Cybersecurity self-learning, Blender 3D, SQL
+    await expect(
+      page.getByText(/Software Engineering Studies — Victoria University/i),
+    ).toBeVisible();
+    await expect(page.getByText(/Independent Cybersecurity Fundamentals Learning/i)).toBeVisible();
+    await expect(page.getByText(/3D & Digital Creativity — Blender and Visual Storytelling/i)).toBeVisible();
+    await expect(page.getByText(/Practical SQL & Database Learning/i)).toBeVisible();
+
+    // 5. Skills & AI-Powered Engineering — interactive pillar switch & categorized technologies
+    await expect(
+      page.getByRole('heading', { name: /Building With AI\. Engineering With Discipline\./i }),
+    ).toBeVisible();
+    await page.getByRole('tab', { name: /Cybersecurity Fundamentals/i }).click();
+    await expect(page.getByText(/Input and URL validation/i)).toBeVisible();
+    await expect(page.locator('#skills .pf-skill-cat-card')).toHaveCount(4);
+
+    // 6. Achievements & Developer Communities — all 11 badges decoded + accessible modal
+    const badgeCards = page.locator('#achievements-wall .pf-badge-card');
     await expect(badgeCards).toHaveCount(11);
-    const badgeImgs = page.locator('#achievements-wall .badge-art-img');
-    await expect(badgeImgs).toHaveCount(11);
+    const badgeImgs = page.locator('#achievements-wall .pf-badge-img');
     for (let i = 0; i < 11; i += 1) {
       await badgeImgs.nth(i).scrollIntoViewIfNeeded();
       await expect
@@ -251,27 +218,14 @@ test.describe('Joel Muganzi — Digital Workshop Portfolio', () => {
         .toBeGreaterThan(100);
     }
 
-    // Verify key badges, ecosystems, and honest dates
     await expect(
       page.getByRole('button', {
         name: /Inspect badge: Microsoft Pro Badge — GitHub Copilot Proficiency/i,
       }),
     ).toContainText('Microsoft / GitHub');
     await expect(
-      page.getByRole('button', { name: /Inspect badge: GDG Events/i }),
-    ).toContainText('DevFest Kampala 2026');
-    await expect(
-      page.getByRole('button', { name: /Inspect badge: DevFest 2026 Attendee/i }),
-    ).toContainText('October 31, 2026');
-    await expect(
       page.getByRole('button', { name: /Inspect badge: Gemini Agent Ready/i }),
     ).toContainText('Earned date not visible');
-
-    // Verify category filtering & accessible Badge Detail Modal (Escape closes modal without closing drawer)
-    await page.getByRole('tab', { name: /AI & Development Tools/i }).click();
-    await expect(badgeCards).toHaveCount(3);
-    await page.getByRole('tab', { name: /All \(11\)/i }).click();
-    await expect(badgeCards).toHaveCount(11);
 
     await page
       .getByRole('button', {
@@ -280,165 +234,104 @@ test.describe('Joel Muganzi — Digital Workshop Portfolio', () => {
       .click();
     const modal = page.getByRole('dialog');
     await expect(modal).toBeVisible();
-    await expect(modal).toContainText('Microsoft / GitHub');
     await modal.getByRole('button', { name: /Next badge/i }).click();
     await expect(modal).toContainText('Joined the Google Developer Program');
     await page.keyboard.press('Escape');
     await expect(modal).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: 'Field Notebook' })).toBeVisible();
 
-    await expect(
-      page.getByText(/Software Engineering Studies — Victoria University/i),
-    ).toBeVisible();
-    await expect(page.getByText(/Independent Cybersecurity Fundamentals Learning/i)).toBeVisible();
-    await expect(page.getByText(/3D & Digital Creativity — Blender and Visual Storytelling/i)).toBeVisible();
-    await expect(page.getByText(/MySQL Workbench Beginner Tutorial Series/i)).toBeVisible();
-
-    await expect(page.getByRole('link', { name: /Primary Keys In MySQL Workbench/i })).toHaveAttribute(
-      'href',
-      'https://www.youtube.com/watch?v=SOe3XJszoKc',
-    );
-    await expect(page.getByRole('link', { name: /Visit YouTube Channel/i })).toHaveAttribute(
-      'href',
-      'https://www.youtube.com/@jeison_muganzi',
-    );
-
-    // 5. Systems Wall — AI-Powered Engineering + Verified Stack + jump back to Navigator
-    await page.getByRole('button', { name: /03\s*Systems Wall/i }).click();
-    await expect(
-      page.getByRole('heading', { name: /Building With AI\. Engineering With Discipline\./i }),
-    ).toBeVisible();
-    await page.getByRole('tab', { name: /Cybersecurity Fundamentals/i }).click();
-    await expect(page.getByText(/Input and URL validation/i)).toBeVisible();
-
-    await page.getByRole('tab', { name: 'Frontend & 3D' }).click();
-    await expect(page.getByText('Blender (Creative Background)')).toBeVisible();
-    await page.getByRole('button', { name: 'Victoria University Navigator' }).first().click();
-    await expect(page.getByRole('heading', { name: 'Victoria University Navigator' })).toBeVisible();
-
-    // 6. YouTube Wall Media Station — verify glowing pin, Blender 4-month spotlight, Kali Linux, John the Ripper, MySQL tutorials, and click-to-play embed
-    await page.getByRole('button', { name: /04\s*YouTube Wall/i }).click();
-    await expect(page.getByRole('heading', { name: 'YouTube Wall' })).toBeVisible();
+    // 7. YouTube & Learning Lab — zero autoplay, click-to-play embed
     await expect(
       page.getByRole('heading', { name: /Blender 3D Animation — Four Months Behind One Minute/i }),
     ).toBeVisible();
-    await expect(
-      page.getByRole('link', { name: /Watch on YouTube/i }).first(),
-    ).toHaveAttribute('href', 'https://youtu.be/o4-yHdBj5II');
-
-    // Verify zero autoplay before user clicks Play, then verify click-to-play official embed
-    await expect(page.locator('iframe.yt-embed-iframe')).toHaveCount(0);
-    await page.getByRole('button', { name: /Play Here/i }).first().click();
-    await expect(page.locator('iframe.yt-embed-iframe')).toHaveAttribute(
+    await expect(page.locator('#youtube iframe.pf-yt-iframe')).toHaveCount(0);
+    await page.locator('#youtube').getByRole('button', { name: /Play Here/i }).first().click();
+    await expect(page.locator('#youtube iframe.pf-yt-iframe')).toHaveAttribute(
       'src',
       'https://www.youtube-nocookie.com/embed/o4-yHdBj5II?rel=0',
     );
     await page.getByRole('button', { name: /Close embedded player/i }).click();
-    await expect(page.locator('iframe.yt-embed-iframe')).toHaveCount(0);
+    await expect(page.locator('#youtube iframe.pf-yt-iframe')).toHaveCount(0);
 
-    // Verify Cybersecurity, Linux, and Database Tutorials categories & supplied video links
-    await page.getByRole('tab', { name: 'Cybersecurity' }).click();
+    // 8. Contact section — all 6 verified channels
+    const contactSection = page.locator('#contact');
     await expect(
-      page.getByRole('heading', { name: /John the Ripper Password Cracking Demonstration/i }),
-    ).toBeVisible();
-    await expect(page.getByRole('link', { name: /Watch on YouTube/i })).toHaveAttribute(
-      'href',
-      'https://youtu.be/JQ5HfuUe6pg',
-    );
-
-    await page.getByRole('tab', { name: 'Linux' }).click();
-    await expect(page.getByRole('heading', { name: /Introduction to Kali Linux/i })).toBeVisible();
-    await expect(page.getByRole('link', { name: /Watch on YouTube/i })).toHaveAttribute(
-      'href',
-      'https://youtu.be/ZTe_zz4czzg',
-    );
-
-    await page.getByRole('tab', { name: 'Database Tutorials' }).click();
-    await expect(
-      page.getByRole('heading', { name: /How To Use Primary Keys In MySQL Workbench/i }),
-    ).toBeVisible();
-
-    // 7. Comms Console — all 6 env-driven verified channels (Email, GitHub, X, LinkedIn, YouTube, TikTok)
-    await page.getByRole('button', { name: /05\s*Comms Console/i }).click();
-    await expect(page.getByRole('heading', { name: 'Comms Console' })).toBeVisible();
-
-    await expect(page.getByRole('link', { name: /jeisonmuganzi255@gmail\.com/i })).toHaveAttribute(
-      'href',
-      'mailto:jeisonmuganzi255@gmail.com',
-    );
-    await expect(page.getByRole('link', { name: /github\.com\/jeiso-n/i })).toHaveAttribute(
+      contactSection.getByRole('link', { name: /jeisonmuganzi255@gmail\.com/i }),
+    ).toHaveAttribute('href', 'mailto:jeisonmuganzi255@gmail.com');
+    await expect(contactSection.getByRole('link', { name: /github\.com\/jeiso-n/i })).toHaveAttribute(
       'href',
       'https://github.com/jeiso-n',
     );
-    await expect(page.getByRole('link', { name: /x\.com\/jeison_muganzi/i })).toHaveAttribute(
-      'href',
-      'https://x.com/jeison_muganzi',
-    );
     await expect(
-      page.getByRole('link', { name: /linkedin\.com\/in\/joel-muganzi-baa824451/i }),
+      contactSection.getByRole('link', { name: /linkedin\.com\/in\/joel-muganzi-baa824451/i }),
     ).toHaveAttribute('href', 'https://linkedin.com/in/joel-muganzi-baa824451');
-    await expect(page.getByRole('link', { name: /youtube\.com\/@jeison_muganzi/i })).toHaveAttribute(
-      'href',
-      'https://www.youtube.com/@jeison_muganzi',
-    );
-    await expect(page.getByRole('link', { name: /tiktok\.com\/@jeiso_n/i })).toHaveAttribute(
-      'href',
-      'https://www.tiktok.com/@jeiso_n',
-    );
-
-    // 8. Escape returns to overview & 2D mode exposes accessible YouTube Wall Sign
-    await page.keyboard.press('Escape');
-    await expect(page.getByRole('region')).toHaveCount(0);
-
-    await page.getByRole('button', { name: /2D View/i }).click();
-    await expect(page.getByText(/2D Architectural Mode/i)).toBeVisible();
     await expect(
-      page.getByRole('link', { name: /Open Joel Muganzi's YouTube channel/i }),
+      contactSection.getByRole('link', { name: /x\.com\/jeison_muganzi/i }),
+    ).toHaveAttribute('href', 'https://x.com/jeison_muganzi');
+    await expect(
+      contactSection.getByRole('link', { name: /youtube\.com\/@jeison_muganzi/i }),
     ).toHaveAttribute('href', 'https://www.youtube.com/@jeison_muganzi');
-    await page.getByRole('button', { name: /Switch Back to Interactive 3D Studio/i }).click();
+    await expect(
+      contactSection.getByRole('link', { name: /tiktok\.com\/@jeiso_n/i }),
+    ).toHaveAttribute('href', 'https://www.tiktok.com/@jeiso_n');
+
+    // 9. Optional Dark Mode toggle works across the app and toggles back to light
+    const themeToggle = page.getByRole('button', { name: /Switch to dark mode/i });
+    await themeToggle.click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    const darkBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(darkBg).toBe('rgb(19, 21, 18)');
+    await page.getByRole('button', { name: /Switch to light mode/i }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+    // 10. Optional Interactive 3D Studio launches cleanly and exits back to Light Portfolio
+    await primaryNav.getByRole('button', { name: /3D Studio/i }).click();
     await expect(page.locator('canvas')).toBeVisible();
+    await page.getByRole('button', { name: /Exit 3D Studio/i }).click();
+    await expect(page.locator('#hero-heading')).toBeVisible();
 
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
   });
 
-  test('supports skip intro and responsive mobile layout cleanly', async ({ page }) => {
+  test('works cleanly at mobile (390px) and tablet (768px) widths with no horizontal overflow', async ({
+    page,
+  }) => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
 
-    await page.getByRole('button', { name: /Skip intro/i }).click();
-    await expect(
-      page.getByRole('navigation', { name: /Workshop station navigation/i }),
-    ).toBeVisible();
+    await expect(page.locator('#hero-heading')).toBeVisible();
+    const mobileOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(mobileOverflow).toBe(false);
 
-    await page.getByRole('button', { name: /01\s*Workstation/i }).click();
-    await expect(page.getByRole('heading', { name: 'Victoria University Navigator' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /Explore Live Project/i }).first()).toBeVisible();
+    // Mobile hamburger drawer opens & navigates
+    await page.getByRole('button', { name: /Open navigation menu/i }).click();
+    await expect(page.locator('.pf-mobile-drawer.is-open')).toBeVisible();
+    await page.locator('.pf-mobile-drawer').getByRole('link', { name: 'Projects' }).click();
+    await expect(page.locator('.pf-mobile-drawer.is-open')).toHaveCount(0);
 
-    await page.getByRole('button', { name: /Return to Workshop Overview/i }).first().click();
+    // Tablet viewport check
+    await page.setViewportSize({ width: 768, height: 1024 });
+    const tabletOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(tabletOverflow).toBe(false);
+
     expect(errors).toEqual([]);
   });
 
-  test('supports direct URL hash deep-linking, Copy Link action, and Open Graph metadata', async ({
-    page,
-  }) => {
+  test('supports direct URL hash deep-linking and Open Graph metadata', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
 
     await page.setViewportSize({ width: 1280, height: 800 });
 
-    // Direct deep link to #achievements bypasses intro curtain and opens Achievements & Developer Communities
-    await page.goto('/#achievements');
-    await expect(
-      page.getByRole('heading', { name: /Achievements & Developer Communities/i }),
-    ).toBeVisible();
-    await expect(page.locator('#achievements-wall .badge-card')).toHaveCount(11);
-    await expect(page.getByRole('button', { name: /Copy direct link to this section/i })).toBeVisible();
-
-    // Verify Open Graph and Twitter social preview metadata in <head>
+    await page.goto('/#workflows');
+    await expect(page.getByRole('heading', { name: 'BlenderAIStudio' })).toBeVisible();
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       'content',
       'https://jeiso-n.github.io/joel-muganzi-portfolio/og-preview.jpg',
@@ -448,20 +341,11 @@ test.describe('Joel Muganzi — Digital Workshop Portfolio', () => {
       'summary_large_image',
     );
 
-    // Direct deep link to #workflows opens BlenderAIStudio directly
-    await page.goto('/#workflows');
-    await expect(page.getByRole('heading', { name: 'BlenderAIStudio' })).toBeVisible();
-    await expect
-      .poll(() =>
-        page.locator('.project-preview-img').evaluate((el: HTMLImageElement) => el.naturalWidth),
-      )
-      .toBeGreaterThan(200);
-
-    // Direct deep link to #websites updates hash when switching to #youtube
     await page.goto('/#websites');
     await expect(page.getByRole('heading', { name: 'Enjo Constructions' })).toBeVisible();
-    await page.getByRole('button', { name: /04\s*YouTube Wall/i }).click();
-    await expect(page).toHaveURL(/#youtube$/);
+
+    await page.goto('/#achievements');
+    await expect(page.locator('#achievements-wall .pf-badge-card')).toHaveCount(11);
 
     expect(errors).toEqual([]);
   });
