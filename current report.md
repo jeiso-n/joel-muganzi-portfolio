@@ -4,12 +4,12 @@
 - **Repository:** `D:\Projects\joel-muganzi-portfolio` (`main`)
 - **Remote:** `https://github.com/jeiso-n/joel-muganzi-portfolio.git`
 - **Live Site (GitHub Pages):** `https://jeiso-n.github.io/joel-muganzi-portfolio/`
-- **Status:** Completed **Mobile UX, Copy Precision & 3D Contrast Fix Milestone**:
-  1. **Removed Light Mode from the 3D Digital Workshop & its 2D Fallback:** Locked the 3D Workshop (`workshopWorld.ts`, `WorkshopExperience.ts`, `textures.ts`, `StudioHud.tsx`, `global.css`) strictly to its high-contrast Dark Cinematic Workshop so white 3D objects (coffee mug, open notebook, YouTube play emblem) and UI labels never blend into white/pale backgrounds; hardened `ScrollScene3D.tsx` plate materials (`#b8c0b0` stone / `#20221d` graphite / `#c9ed72` lime) for crisp light-mode contrast.
-  2. **Fixed Mobile Invisible Section Bug & Sticky Scroll:** Replaced `opacity: 0.01` on whole-section `[data-scroll-3d]` containers (which stalled `IntersectionObserver` on tall mobile sections) with card-level safe 3D reveals starting at visible `opacity: 0.92`, and switched `html, body` from `overflow-x: hidden` to `overflow-x: clip` (removing the nested `#root` scroll container so `position: sticky` and mobile anchor scrolling work smoothly).
-  3. **Cut Copy Bloat by 58.2% & Mobile Height by 39%:** Trimmed total word count from `2,177` → **`910` words** and mobile scroll height (`390×844`) from `24,079px` → **`14,662px`** via concise taglines, 4-card About bento, interactive Skill chips + detail bar (replacing 20 verbose paragraphs), 2-column mobile badge grid, and horizontal 3-column mobile hero stats.
-  4. **Added Mobile Thumb-Zone Bottom Dock & Desktop Back-to-Top Button** (`src/components/portfolio/MobileBottomNav.tsx`): Sticky 5-item mobile bottom navigation (`Top | Projects | Skills | Badges | Contact`) + floating desktop `↑ Top` button so visitors never have to scroll manually back to the top.
-  Verified with before/after mobile audits, `npm run build` (`4.84s`), `5/5` Playwright E2E tests (`0` console/page errors), visual QA screenshots, and pushed directly to `origin/main` for live GitHub Pages deployment. Awaiting independent ChatGPT review.
+- **Status:** Completed **Unified Projects Grid, Fresh VU Navigator Preview & Staggered Scroll Fade-In Polish**:
+  1. **Unified Projects Section (`PortfolioProjects.tsx`):** Merged Websites and Software into ONE unified `Projects (8)` grid (alongside `Workflows (1)` and `In Dev (1)`), ordered strictly **Websites first → Live web app with screenshot → Projects without screenshots last**: `01 Enjo Constructions`, `02 Vee Creations`, `03 T&T Junior School`, `04 Victoria University Navigator` (`PRIMARY FEATURE PROJECT`), `05 CodeSound Sync`, `06 TAP Report`, `07 Nexus`, `08 Musomi Manager`.
+  2. **Fresh Victoria University Navigator Screenshot & Removed CodeSound Sync Image:** Captured a crisp uncropped `1280×720` (`81.2 KB`) homepage screenshot of the live Victoria University Navigator (`public/previews/vu-navigator-3d.webp`), and removed `public/previews/codesound-sync.webp` so CodeSound Sync sits cleanly with the non-screenshot architecture cards at the bottom.
+  3. **Streamlined Hero 3D Card (`HeroSection.tsx`):** Removed the `Scroll / CAD / Orbital` buttons beneath the interactive 3D canvas while keeping full drag-to-rotate and scroll-linked 3D motion.
+  4. **Staggered Scroll Fade-In Animations (`useScroll3DEffects.ts`, `portfolio.css`):** Added smooth cascading fade-in + 3D rise animations (`opacity: 0 → 1`, `translateY(32px) → 0`) on individual cards and section headers backed by both a scroll-position sweep and a `MutationObserver` so tab switches and mobile scrolling never leave elements invisible.
+  Verified with `npm run build` (`5.93s`), `5/5` Playwright E2E tests (`0` console/page errors), visual QA inspection, and pushed directly to `origin/main` for live GitHub Pages deployment. Awaiting independent ChatGPT review.
 
 ---
 
@@ -137,7 +137,8 @@ Centralized in `src/config/publicEnv.ts` reading all 9 `VITE_PUBLIC_*` public br
 12. `702a91d` — `perf(portfolio): optimize WebP previews, add OG card, real previews, and URL deep-linking` (GitHub Actions run `49286252932` succeeded; live verified).
 13. `e7158a8` — `feat(design): redesign portfolio with light editorial studio default, dark mode toggle, and on-demand 3D workshop` (GitHub Actions run `50056149705` succeeded; live verified).
 14. `6bc28c3` — `feat(3d): add scroll-driven interactive 3D animations and Daylight Light Mode for 3D Workshop` (GitHub Actions run `50071858944` succeeded).
-15. Mobile UX, Copy Precision & 3D Dark Contrast milestone (`fix(ux): remove 3D workshop light mode, cut copy bloat by 58%, fix mobile scroll visibility, and add mobile thumb dock`) — audited before/after on `390×844` (`2,177` → `910` words, `24,079px` → `14,662px`, `projectsCardOpacity: 0.01 → 1`), verified with `npm run build` (`4.84s`) and `5/5` Playwright E2E (`0` console/page errors), pushed directly to `origin/main`, and verified live on GitHub Pages.
+15. `4a7fc19` — `fix(ux): remove 3D workshop light mode, cut copy bloat by 58%, fix mobile scroll visibility, and add mobile thumb dock` (GitHub Actions run `50260599114` succeeded).
+16. Unified Projects Grid, Fresh VU Navigator Preview & Scroll Fade-In milestone (`feat(projects): unify websites and software grid, refresh VU Navigator preview, drop 3D buttons, and add staggered scroll fade-ins`) — verified with `npm run build` (`5.93s`), `5/5` Playwright E2E passing (`0` console/page errors), visual QA inspection, pushed directly to `origin/main`, and verified live on GitHub Pages.
 
 ---
 

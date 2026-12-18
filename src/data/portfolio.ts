@@ -239,8 +239,8 @@ export const PROJECTS: ProjectRecord[] = [
     ],
     previewImageUrl: './previews/vu-navigator-3d.webp',
     previewImageAlt:
-      'Live 3D indoor building view of Victoria University Tower Navigator showing multistorey floor selection and navigation controls',
-    previewCaption: 'Live 3D Campus Interface Preview',
+      'Victoria University Tower Navigator live web homepage showing Market Plaza Tower, 12-level explorer, and 3D campus navigation controls',
+    previewCaption: 'Live Campus Navigator Interface',
     repository: {
       url: PUBLIC_ENV.navigatorGithubUrl,
       visibility: 'Public',
@@ -287,10 +287,6 @@ export const PROJECTS: ProjectRecord[] = [
       'Verified with 109 automated pytest and pytest-qt tests; heuristic visual detection still lets users manually refine uncertain markers.',
     ],
     technologies: ['Python', 'PySide6 (Qt)', 'FFmpeg / FFprobe', 'pytest'],
-    previewImageUrl: './previews/codesound-sync.webp',
-    previewImageAlt:
-      'CodeSound Sync Windows desktop application showing the 4-step Video, Review, Sound, and Export studio interface',
-    previewCaption: 'Windows PySide6 Desktop Interface',
     repository: {
       url: 'https://github.com/jeiso-n/CodeSoundSync',
       visibility: 'Public',
@@ -304,7 +300,6 @@ export const PROJECTS: ProjectRecord[] = [
       secondary: '#6384ff',
       badge: 'DESKTOP MVP // WINDOWS',
       headline: 'CODESOUND SYNC — AUTOMATED TUTORIAL AUDIO',
-      previewImageUrl: './previews/codesound-sync.webp',
       facts: [
         { label: 'WORKFLOW', value: '4-Step Desktop UI' },
         { label: 'AUDIO EXPORT', value: '44.1kHz PCM WAV' },

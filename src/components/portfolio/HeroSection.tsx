@@ -1,10 +1,9 @@
-import { useState } from 'react';
-import { ArrowRight, ArrowUpRight, Box, Layers, Mail, Orbit, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Box, Mail } from 'lucide-react';
 import { DEVELOPER_BADGES } from '../../data/badges';
 import { WEBSITE_SHOWCASE } from '../../data/expandedWork';
 import { PROFILE, PROJECTS } from '../../data/portfolio';
 import type { EditorialSectionId } from '../../utils/workshopHash';
-import { ScrollScene3D, type SculptureFormation } from './ScrollScene3D';
+import { ScrollScene3D } from './ScrollScene3D';
 
 interface HeroSectionProps {
   theme: 'light' | 'dark';
@@ -13,16 +12,6 @@ interface HeroSectionProps {
   onLaunch3D: () => void;
 }
 
-const FORMATION_CONTROLS: {
-  id: SculptureFormation;
-  label: string;
-  icon: typeof Sparkles;
-}[] = [
-  { id: 'auto', label: 'Scroll', icon: Sparkles },
-  { id: 'exploded', label: 'CAD', icon: Layers },
-  { id: 'orbital', label: 'Orbital', icon: Orbit },
-];
-
 export function HeroSection({
   theme,
   webglAvailable,
@@ -30,7 +19,6 @@ export function HeroSection({
   onLaunch3D,
 }: HeroSectionProps) {
   const primaryProject = PROJECTS[0];
-  const [formation, setFormation] = useState<SculptureFormation>('auto');
 
   return (
     <section id="home" className="pf-section pf-section--hero" aria-labelledby="hero-heading">
@@ -105,7 +93,7 @@ export function HeroSection({
 
             {webglAvailable ? (
               <div className="pf-hero-3d-stage">
-                <ScrollScene3D theme={theme} mode="interactive-card" formation={formation} />
+                <ScrollScene3D theme={theme} mode="interactive-card" formation="auto" />
               </div>
             ) : (
               primaryProject.previewImageUrl && (
@@ -116,31 +104,6 @@ export function HeroSection({
                   />
                 </div>
               )
-            )}
-
-            {webglAvailable && (
-              <div
-                className="pf-formation-bar"
-                role="tablist"
-                aria-label="3D kinetic model formations"
-              >
-                {FORMATION_CONTROLS.map(({ id, label, icon: Icon }) => {
-                  const isActive = formation === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      className={`pf-formation-btn ${isActive ? 'is-active' : ''}`}
-                      onClick={() => setFormation(id)}
-                    >
-                      <Icon size={13} aria-hidden="true" />
-                      <span>{label}</span>
-                    </button>
-                  );
-                })}
-              </div>
             )}
 
             <div className="pf-hero-featured-strip">
@@ -172,12 +135,12 @@ export function HeroSection({
 
             <div className="pf-hero-facts" aria-label="Verified portfolio inventory">
               <div className="pf-fact-box">
-                <span className="pf-fact-value">{PROJECTS.length}</span>
-                <span className="pf-fact-label">Software</span>
+                <span className="pf-fact-value">{PROJECTS.length + WEBSITE_SHOWCASE.length}</span>
+                <span className="pf-fact-label">Projects</span>
               </div>
               <div className="pf-fact-box">
-                <span className="pf-fact-value">{WEBSITE_SHOWCASE.length}</span>
-                <span className="pf-fact-label">Websites</span>
+                <span className="pf-fact-value">{WEBSITE_SHOWCASE.length + 1}</span>
+                <span className="pf-fact-label">Live Web</span>
               </div>
               <div className="pf-fact-box">
                 <span className="pf-fact-value">{DEVELOPER_BADGES.length}</span>

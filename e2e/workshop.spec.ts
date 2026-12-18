@@ -116,22 +116,22 @@ test.describe('Joel Muganzi — Light Editorial Portfolio & Optional 3D Studio',
 
     await expect(page.locator('#hero-heading')).toBeVisible();
     await expect(page.locator('.pf-hero-3d-stage canvas')).toBeVisible();
-    await page.getByRole('tab', { name: /^CAD$/i }).click();
-    await expect(page.locator('.pf-scroll-3d-phase')).toContainText('Exploded CAD Layers');
-    await page.getByRole('tab', { name: /^Orbital$/i }).click();
-    await expect(page.locator('.pf-scroll-3d-phase')).toContainText('Orbital AI Systems');
-    await page.getByRole('tab', { name: /^Scroll$/i }).click();
+    // Scroll / CAD / Orbital buttons removed from Drag & Scroll 3D card
+    await expect(page.locator('.pf-formation-bar')).toHaveCount(0);
     await expect
       .poll(() =>
         page.locator('.pf-hero-strip-thumb').evaluate((el: HTMLImageElement) => el.naturalWidth),
       )
       .toBeGreaterThan(200);
 
-    // 3. Verify EXACT 5-project priority order (Victoria University Navigator #1 -> Musomi Manager #5)
-    const softwareCards = page.locator('#projects .pf-projects-grid > article');
-    await expect(softwareCards).toHaveCount(5);
-    const projectHeadings = await softwareCards.locator('h3').allInnerTexts();
+    // 3. Unified Projects section (Websites first -> Victoria University Navigator -> non-screenshot projects last)
+    const projectCards = page.locator('#projects .pf-projects-grid > article');
+    await expect(projectCards).toHaveCount(8);
+    const projectHeadings = await projectCards.locator('h3').allInnerTexts();
     expect(projectHeadings).toEqual([
+      'Enjo Constructions',
+      'Vee Creations',
+      'T&T Junior School',
       'Victoria University Navigator',
       'CodeSound Sync',
       'TAP Report',
@@ -139,45 +139,39 @@ test.describe('Joel Muganzi — Light Editorial Portfolio & Optional 3D Studio',
       'Musomi Manager',
     ]);
 
-    await expect(softwareCards.nth(0)).toContainText('PRIMARY FEATURE PROJECT');
-    await expect(
-      softwareCards.nth(0).getByRole('link', { name: /Live Demo/i }),
-    ).toHaveAttribute('href', 'https://jeiso-n.github.io/victoria-university-navigator/');
-    await expect(
-      softwareCards.nth(0).getByRole('link', { name: /Source Code/i }),
-    ).toHaveAttribute('href', 'https://github.com/jeiso-n/victoria-university-navigator');
-
-    // Verify CodeSound Sync real PySide6 WebP preview decodes cleanly
-    await softwareCards.nth(1).scrollIntoViewIfNeeded();
-    await expect
-      .poll(() =>
-        softwareCards.nth(1).locator('img').evaluate((el: HTMLImageElement) => el.naturalWidth),
-      )
-      .toBeGreaterThan(200);
-
-    // Verify expandable technical details toggle
-    await softwareCards.nth(0).getByRole('button', { name: /Read architecture/i }).click();
-    await expect(softwareCards.nth(0).locator('.pf-details-panel')).toBeVisible();
-
-    // 3b. Websites tab (Enjo Constructions, Vee Creations, T&T Junior School)
-    const projectTabs = page.locator(
-      '[role="tablist"][aria-label="Filter projects by work category"] [role="tab"]',
-    );
-    await projectTabs.nth(1).click();
-    await expect(page.getByRole('heading', { name: 'Enjo Constructions' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Vee Creations' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'T&T Junior School' })).toBeVisible();
-    const websiteImgs = page.locator('#projects .pf-websites-grid img');
-    await expect(websiteImgs).toHaveCount(3);
-    for (let i = 0; i < 3; i += 1) {
-      await websiteImgs.nth(i).scrollIntoViewIfNeeded();
+    // First 4 projects (3 Websites + Victoria University Navigator) have crisp decoded screenshots
+    for (let i = 0; i < 4; i += 1) {
+      await projectCards.nth(i).scrollIntoViewIfNeeded();
       await expect
-        .poll(() => websiteImgs.nth(i).evaluate((el: HTMLImageElement) => el.naturalWidth))
+        .poll(() =>
+          projectCards.nth(i).locator('img').evaluate((el: HTMLImageElement) => el.naturalWidth),
+        )
         .toBeGreaterThan(200);
     }
 
-    // 3c. Workflows tab (BlenderAIStudio — workflow, not standalone app + real Blender Eevee preview)
-    await projectTabs.nth(2).click();
+    // Last 4 projects (CodeSound Sync, TAP Report, Nexus, Musomi Manager) have zero screenshots
+    for (let i = 4; i < 8; i += 1) {
+      await expect(projectCards.nth(i).locator('img')).toHaveCount(0);
+    }
+
+    // Victoria University Navigator retains PRIMARY FEATURE PROJECT + Live Demo + Source Code + expandable details
+    await expect(projectCards.nth(3)).toContainText('PRIMARY FEATURE PROJECT');
+    await expect(
+      projectCards.nth(3).getByRole('link', { name: /Live Demo/i }),
+    ).toHaveAttribute('href', 'https://jeiso-n.github.io/victoria-university-navigator/');
+    await expect(
+      projectCards.nth(3).getByRole('link', { name: /Source Code/i }),
+    ).toHaveAttribute('href', 'https://github.com/jeiso-n/victoria-university-navigator');
+    await projectCards.nth(3).getByRole('button', { name: /Read architecture/i }).click();
+    await expect(projectCards.nth(3).locator('.pf-details-panel')).toBeVisible();
+
+    // 3b. Workflows tab (BlenderAIStudio) & In Dev tab (Surgeventa)
+    const projectTabs = page.locator(
+      '[role="tablist"][aria-label="Filter projects by work category"] [role="tab"]',
+    );
+    await expect(projectTabs).toHaveCount(3);
+
+    await projectTabs.nth(1).click();
     await expect(page.getByRole('heading', { name: 'BlenderAIStudio' })).toBeVisible();
     await expect(page.getByText(/NOT A STANDALONE APP/i)).toBeVisible();
     await expect
@@ -186,15 +180,14 @@ test.describe('Joel Muganzi — Light Editorial Portfolio & Optional 3D Studio',
       )
       .toBeGreaterThan(200);
 
-    // 3d. In Development tab (Surgeventa)
-    await projectTabs.nth(3).click();
+    await projectTabs.nth(2).click();
     await expect(page.getByRole('heading', { name: 'Surgeventa' })).toBeVisible();
     await expect(page.getByRole('link', { name: /GitHub Repo/i })).toHaveAttribute(
       'href',
       'https://github.com/jeiso-n/surgeventa',
     );
 
-    // Switch back to Featured Software
+    // Switch back to unified Projects tab
     await projectTabs.nth(0).click();
 
     // 4. About section — Victoria University, Cybersecurity learning, Blender 3D, SQL
@@ -329,16 +322,18 @@ test.describe('Joel Muganzi — Light Editorial Portfolio & Optional 3D Studio',
     );
     expect(mobileOverflow).toBe(false);
 
-    // Mobile bottom thumb-dock is visible and jumps straight to Projects; Projects card stays fully visible (never opacity 0.01)
+    // Mobile bottom thumb-dock is visible and jumps straight to Projects; Projects card fades in cleanly to opacity 1
     const mobileDock = page.getByRole('navigation', { name: 'Quick mobile navigation' });
     await expect(mobileDock).toBeVisible();
     await mobileDock.getByRole('button', { name: 'Projects' }).click();
-    await page.waitForTimeout(350);
-    const cardOpacity = await page
-      .locator('#projects .pf-project-card')
-      .first()
-      .evaluate((el) => parseFloat(getComputedStyle(el).opacity));
-    expect(cardOpacity).toBeGreaterThanOrEqual(0.9);
+    await expect
+      .poll(() =>
+        page
+          .locator('#projects .pf-project-card')
+          .first()
+          .evaluate((el) => parseFloat(getComputedStyle(el).opacity)),
+      )
+      .toBeGreaterThanOrEqual(0.95);
 
     // Mobile bottom thumb-dock jumps straight to Badges and Top cleanly
     await mobileDock.getByRole('button', { name: 'Badges' }).click();

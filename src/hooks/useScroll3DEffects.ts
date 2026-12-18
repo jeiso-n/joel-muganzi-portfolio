@@ -1,21 +1,26 @@
 import { useEffect } from 'react';
 
 /**
- * Applies smooth, safe scroll-linked 3D perspective motion to individual cards
- * (`[data-scroll-3d]`) and subtle pointer 3D tilt on desktop.
- * NEVER hides content at opacity 0 — every element remains legible even before scroll triggers.
+ * Smooth, unmistakable scroll-triggered fade-in + 3D rise animations on individual
+ * cards and headers (`[data-scroll-3d]`), backed by both a scroll sweep and a
+ * MutationObserver so newly mounted tab cards always animate in and NEVER stay hidden.
  */
 export function useScroll3DEffects(enabled: boolean): void {
   useEffect(() => {
     if (!enabled || typeof window === 'undefined') return;
 
+    const root = document.documentElement;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-scroll-3d]'));
+
+    const getTargets = () => Array.from(document.querySelectorAll<HTMLElement>('[data-scroll-3d]'));
 
     if (reducedMotion || typeof IntersectionObserver === 'undefined') {
-      targets.forEach((el) => el.classList.add('is-in-view'));
+      root.classList.remove('pf-anim-ready');
+      getTargets().forEach((el) => el.classList.add('is-in-view'));
       return;
     }
+
+    const observedSet = new WeakSet<HTMLElement>();
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -26,12 +31,52 @@ export function useScroll3DEffects(enabled: boolean): void {
           }
         });
       },
-      { threshold: 0.01, rootMargin: '100px 0px 40px 0px' },
+      { threshold: 0.02, rootMargin: '0px 0px -24px 0px' },
     );
 
-    targets.forEach((el) => observer.observe(el));
+    const revealVisibleNow = () => {
+      const triggerY = window.innerHeight * 0.96;
+      getTargets().forEach((el) => {
+        if (el.classList.contains('is-in-view')) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= triggerY && rect.bottom >= -40) {
+          el.classList.add('is-in-view');
+          observer.unobserve(el);
+        }
+      });
+    };
 
-    // Subtle interactive 3D card tilt on desktop fine-pointer devices only
+    const registerElements = () => {
+      const parentCounters = new Map<HTMLElement | null, number>();
+      getTargets().forEach((el) => {
+        if (observedSet.has(el)) return;
+        observedSet.add(el);
+        const parent = el.parentElement;
+        const idx = parentCounters.get(parent) ?? 0;
+        parentCounters.set(parent, idx + 1);
+        el.style.setProperty('--reveal-delay', `${(idx % 4) * 70}ms`);
+        observer.observe(el);
+      });
+      window.requestAnimationFrame(revealVisibleNow);
+    };
+
+    root.classList.add('pf-anim-ready');
+    registerElements();
+
+    // Watch <main> for newly mounted cards when users switch category tabs
+    const mainEl = document.querySelector('main');
+    const mutationObserver =
+      mainEl && typeof MutationObserver !== 'undefined'
+        ? new MutationObserver(() => registerElements())
+        : null;
+    if (mainEl && mutationObserver) {
+      mutationObserver.observe(mainEl, { childList: true, subtree: true });
+    }
+
+    window.addEventListener('scroll', revealVisibleNow, { passive: true });
+    window.addEventListener('resize', revealVisibleNow, { passive: true });
+
+    // Subtle interactive 3D card tilt on desktop fine-pointer devices
     const isFinePointer = window.matchMedia('(pointer: fine)').matches;
     const tiltCards = isFinePointer
       ? Array.from(document.querySelectorAll<HTMLElement>('.pf-project-card, .pf-hero-visual'))
@@ -59,7 +104,11 @@ export function useScroll3DEffects(enabled: boolean): void {
     });
 
     return () => {
+      root.classList.remove('pf-anim-ready');
       observer.disconnect();
+      mutationObserver?.disconnect();
+      window.removeEventListener('scroll', revealVisibleNow);
+      window.removeEventListener('resize', revealVisibleNow);
       cleanups.forEach((fn) => fn());
     };
   }, [enabled]);

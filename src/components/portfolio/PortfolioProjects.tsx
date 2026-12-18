@@ -2,8 +2,8 @@ import { useState } from 'react';
 import {
   ChevronDown,
   ChevronUp,
-  Cpu,
   ExternalLink,
+  FolderKanban,
   GitBranch,
   Globe,
   Hammer,
@@ -15,6 +15,7 @@ import {
   CREATIVE_WORKFLOWS,
   IN_DEVELOPMENT_PROJECTS,
   WEBSITE_SHOWCASE,
+  type WebsiteShowcaseItem,
 } from '../../data/expandedWork';
 import { PROJECTS } from '../../data/portfolio';
 import type { ProjectKey, ProjectRecord, ProjectStatus, WorkstationCategory } from '../../types/workshop';
@@ -25,16 +26,38 @@ interface PortfolioProjectsProps {
   onSelectCategory: (category: WorkstationCategory) => void;
 }
 
+type UnifiedProjectsTab = 'all' | 'workflows' | 'in-development';
+
+const TOTAL_MAIN_PROJECTS = WEBSITE_SHOWCASE.length + PROJECTS.length;
+
 const CATEGORY_TABS: {
-  id: WorkstationCategory;
+  id: UnifiedProjectsTab;
   label: string;
   count: number;
-  icon: typeof Cpu;
+  icon: typeof FolderKanban;
+  mappedCategory: WorkstationCategory;
 }[] = [
-  { id: 'software', label: 'Software', count: PROJECTS.length, icon: Cpu },
-  { id: 'websites', label: 'Websites', count: WEBSITE_SHOWCASE.length, icon: Globe },
-  { id: 'workflows', label: 'Workflows', count: CREATIVE_WORKFLOWS.length, icon: Workflow },
-  { id: 'in-development', label: 'In Dev', count: IN_DEVELOPMENT_PROJECTS.length, icon: Hammer },
+  {
+    id: 'all',
+    label: 'Projects',
+    count: TOTAL_MAIN_PROJECTS,
+    icon: FolderKanban,
+    mappedCategory: 'software',
+  },
+  {
+    id: 'workflows',
+    label: 'Workflows',
+    count: CREATIVE_WORKFLOWS.length,
+    icon: Workflow,
+    mappedCategory: 'workflows',
+  },
+  {
+    id: 'in-development',
+    label: 'In Dev',
+    count: IN_DEVELOPMENT_PROJECTS.length,
+    icon: Hammer,
+    mappedCategory: 'in-development',
+  },
 ];
 
 function getStatusBadgeClass(status: ProjectStatus): string {
@@ -52,39 +75,107 @@ export function PortfolioProjects({
 }: PortfolioProjectsProps) {
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
 
+  // Websites and Software live together in the unified "Projects" tab
+  const currentTab: UnifiedProjectsTab =
+    activeCategory === 'workflows'
+      ? 'workflows'
+      : activeCategory === 'in-development'
+        ? 'in-development'
+        : 'all';
+
   const toggleExpand = (id: string) => {
     setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const renderSoftwareCard = (project: ProjectRecord, index: number) => {
-    const isFeatured = index === 0 && Boolean(project.featuredBadge);
+  // Ordered strictly: Websites first -> Software with screenshots -> Software without screenshots last
+  const softwareWithPreviews = PROJECTS.filter((p) => Boolean(p.previewImageUrl));
+  const softwareWithoutPreviews = PROJECTS.filter((p) => !p.previewImageUrl);
+
+  const renderWebsiteCard = (site: WebsiteShowcaseItem, orderNum: number) => (
+    <article
+      key={site.id}
+      id={`project-${site.id}`}
+      data-scroll-3d
+      className="pf-project-card"
+      aria-label={`${site.name} website project`}
+    >
+      <div className="pf-project-media">
+        <img
+          src={site.previewImageUrl}
+          alt={site.previewImageAlt}
+          loading={orderNum <= 2 ? 'eager' : 'lazy'}
+        />
+        <span className="pf-project-index-chip">{String(orderNum).padStart(2, '0')}</span>
+      </div>
+
+      <div className="pf-project-body">
+        <div className="pf-project-meta-row">
+          <span className="pf-blueprint-kicker">Website · {site.category}</span>
+          <span className="pf-status-badge pf-status-badge--live">Live Website</span>
+        </div>
+
+        <h3 className="pf-project-title">{site.name}</h3>
+        <p className="pf-project-desc">{site.monitorPayload.tagline}</p>
+
+        <div className="pf-project-actions">
+          <a
+            href={site.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pf-btn-primary pf-btn-sm"
+          >
+            <Globe size={14} aria-hidden="true" />
+            <span>Visit Site</span>
+            <ExternalLink size={12} aria-hidden="true" />
+          </a>
+
+          {site.repositoryUrl && (
+            <a
+              href={site.repositoryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pf-btn-secondary pf-btn-sm"
+            >
+              <GitBranch size={14} aria-hidden="true" />
+              <span>Source</span>
+              <ExternalLink size={12} aria-hidden="true" />
+            </a>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+
+  const renderSoftwareCard = (project: ProjectRecord, orderNum: number) => {
     const isExpanded = Boolean(expandedIds[project.id]);
     const isHighlighted = highlightedProjectId === project.id;
     const previewTags = isExpanded ? project.technologies : project.technologies.slice(0, 5);
     const hiddenTagCount = project.technologies.length - previewTags.length;
+    const hasScreenshot = Boolean(project.previewImageUrl);
+    const displayNum = String(orderNum).padStart(2, '0');
 
     return (
       <article
         key={project.id}
         id={`project-${project.id}`}
         data-scroll-3d
-        className={`pf-project-card ${isFeatured ? 'pf-project-card--featured' : ''} ${isHighlighted ? 'is-highlighted' : ''}`}
+        className={`pf-project-card ${isHighlighted ? 'is-highlighted' : ''}`}
         aria-label={`${project.name} project showcase`}
       >
-        <div className="pf-project-media">
-          {project.previewImageUrl ? (
-            <>
-              <img
-                src={project.previewImageUrl}
-                alt={project.previewImageAlt ?? `${project.name} preview`}
-                loading={isFeatured ? 'eager' : 'lazy'}
-              />
-              <span className="pf-project-index-chip">{project.index}</span>
-            </>
-          ) : (
+        {hasScreenshot ? (
+          <div className="pf-project-media">
+            <img
+              src={project.previewImageUrl}
+              alt={project.previewImageAlt ?? `${project.name} preview`}
+              loading="lazy"
+            />
+            <span className="pf-project-index-chip">{displayNum}</span>
+          </div>
+        ) : (
+          <div className="pf-project-media pf-project-media--compact">
             <div className="pf-blueprint-preview" aria-label={`${project.name} architecture summary`}>
               <div className="pf-blueprint-top">
-                <span className="pf-blueprint-kicker">PROJECT {project.index}</span>
+                <span className="pf-blueprint-kicker">PROJECT {displayNum}</span>
                 <span className="pf-blueprint-kicker">{project.status}</span>
               </div>
 
@@ -97,8 +188,8 @@ export function PortfolioProjects({
                 ))}
               </div>
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
         <div className="pf-project-body">
           <div className="pf-project-meta-row">
@@ -108,7 +199,7 @@ export function PortfolioProjects({
                 <span>{project.featuredBadge}</span>
               </span>
             ) : (
-              <span className="pf-blueprint-kicker">{project.index} · {project.category}</span>
+              <span className="pf-blueprint-kicker">{displayNum} · {project.category}</span>
             )}
             <span className={getStatusBadgeClass(project.status)}>{project.status}</span>
           </div>
@@ -188,7 +279,7 @@ export function PortfolioProjects({
   return (
     <section id="projects" className="pf-section" aria-labelledby="projects-heading">
       <div className="pf-container">
-        <div className="pf-section-header">
+        <div className="pf-section-header" data-scroll-3d>
           <div>
             <div className="pf-kicker">
               <span className="pf-kicker-dot" aria-hidden="true" />
@@ -204,8 +295,8 @@ export function PortfolioProjects({
             role="tablist"
             aria-label="Filter projects by work category"
           >
-            {CATEGORY_TABS.map(({ id, label, count, icon: Icon }) => {
-              const isSelected = activeCategory === id;
+            {CATEGORY_TABS.map(({ id, label, count, icon: Icon, mappedCategory }) => {
+              const isSelected = currentTab === id;
               return (
                 <button
                   key={id}
@@ -213,7 +304,7 @@ export function PortfolioProjects({
                   role="tab"
                   aria-selected={isSelected}
                   className={`pf-tab-btn ${isSelected ? 'is-active' : ''}`}
-                  onClick={() => onSelectCategory(id)}
+                  onClick={() => onSelectCategory(mappedCategory)}
                 >
                   <Icon size={14} aria-hidden="true" />
                   <span>{label}</span>
@@ -224,69 +315,24 @@ export function PortfolioProjects({
           </div>
         </div>
 
-        {/* A. Featured Software Projects — Exact 5-Project Priority Order Preserved */}
-        {activeCategory === 'software' && (
-          <div className="pf-projects-grid" role="tabpanel" aria-label="Featured Software Projects">
-            {PROJECTS.map((project, index) => renderSoftwareCard(project, index))}
+        {/* Unified Projects Grid: Websites First -> Live App With Screenshot -> Non-Screenshot Projects Last */}
+        {currentTab === 'all' && (
+          <div className="pf-projects-grid" role="tabpanel" aria-label="Unified Projects Showcase">
+            {WEBSITE_SHOWCASE.map((site, i) => renderWebsiteCard(site, i + 1))}
+            {softwareWithPreviews.map((project, i) =>
+              renderSoftwareCard(project, WEBSITE_SHOWCASE.length + i + 1),
+            )}
+            {softwareWithoutPreviews.map((project, i) =>
+              renderSoftwareCard(
+                project,
+                WEBSITE_SHOWCASE.length + softwareWithPreviews.length + i + 1,
+              ),
+            )}
           </div>
         )}
 
-        {/* B. Websites & Digital Experiences */}
-        {activeCategory === 'websites' && (
-          <div className="pf-websites-grid" role="tabpanel" aria-label="Websites and Digital Experiences">
-            {WEBSITE_SHOWCASE.map((site) => (
-              <article key={site.id} data-scroll-3d className="pf-project-card" aria-label={site.name}>
-                <div className="pf-project-media">
-                  <img
-                    src={site.previewImageUrl}
-                    alt={site.previewImageAlt}
-                    loading="lazy"
-                  />
-                  <span className="pf-project-index-chip">WEB {site.index}</span>
-                </div>
-
-                <div className="pf-project-body">
-                  <div className="pf-project-meta-row">
-                    <span className="pf-blueprint-kicker">{site.category}</span>
-                    <span className="pf-status-badge pf-status-badge--live">Live</span>
-                  </div>
-
-                  <h3 className="pf-project-title">{site.name}</h3>
-                  <p className="pf-project-desc">{site.monitorPayload.tagline}</p>
-
-                  <div className="pf-project-actions">
-                    <a
-                      href={site.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="pf-btn-primary pf-btn-sm"
-                    >
-                      <Globe size={14} aria-hidden="true" />
-                      <span>Visit Site</span>
-                      <ExternalLink size={12} aria-hidden="true" />
-                    </a>
-
-                    {site.repositoryUrl && (
-                      <a
-                        href={site.repositoryUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="pf-btn-secondary pf-btn-sm"
-                      >
-                        <GitBranch size={14} aria-hidden="true" />
-                        <span>Source</span>
-                        <ExternalLink size={12} aria-hidden="true" />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-
-        {/* C. Creative Production Workflows */}
-        {activeCategory === 'workflows' && (
+        {/* Creative Production Workflows */}
+        {currentTab === 'workflows' && (
           <div role="tabpanel" aria-label="Creative Production Workflows">
             {CREATIVE_WORKFLOWS.map((workflow) => (
               <article key={workflow.id} data-scroll-3d className="pf-card" aria-label={workflow.name}>
@@ -357,8 +403,8 @@ export function PortfolioProjects({
           </div>
         )}
 
-        {/* D. Currently In Development */}
-        {activeCategory === 'in-development' && (
+        {/* Currently In Development */}
+        {currentTab === 'in-development' && (
           <div role="tabpanel" aria-label="Currently In Development">
             {IN_DEVELOPMENT_PROJECTS.map((item) => (
               <article

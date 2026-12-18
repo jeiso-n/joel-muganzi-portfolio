@@ -149,19 +149,19 @@
   color: var(--accent-olive-text);
 }
 
-/* Safe Scroll-Linked 3D Perspective Reveals & Pointer Tilt (NEVER opacity 0) */
-[data-scroll-3d] {
-  opacity: 0.92;
-  transform: perspective(1100px) translateY(14px) rotateX(3deg);
+/* Crisp Scroll-Triggered Fade-In + 3D Rise Animations (with MutationObserver + scroll sweep safety) */
+.pf-anim-ready [data-scroll-3d] {
+  opacity: 0;
+  transform: perspective(1000px) translateY(32px) rotateX(4deg) scale(0.975);
   transform-origin: center top;
   transition:
-    opacity 0.45s var(--ease-out-expo),
-    transform 0.55s var(--ease-out-expo);
+    opacity 0.68s var(--ease-out-expo) var(--reveal-delay, 0ms),
+    transform 0.76s var(--ease-out-expo) var(--reveal-delay, 0ms);
 }
 
-[data-scroll-3d].is-in-view {
+.pf-anim-ready [data-scroll-3d].is-in-view {
   opacity: 1;
-  transform: perspective(1100px) translateY(0) rotateX(0deg);
+  transform: perspective(1000px) translateY(0) rotateX(0deg) scale(1);
 }
 
 .pf-project-card,
@@ -792,6 +792,11 @@
   overflow: hidden;
 }
 
+.pf-project-media--compact {
+  aspect-ratio: auto;
+  min-height: 158px;
+}
+
 .pf-project-card--featured .pf-project-media {
   border-bottom: none;
   border-right: 1px solid var(--border-subtle);
@@ -803,6 +808,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: top center;
   display: block;
   transition: transform 0.5s var(--ease-out-expo);
 }
