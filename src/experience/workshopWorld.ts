@@ -4,9 +4,6 @@ import { createHologramMaterial, createSteamMaterial } from './shaders';
 import {
   DynamicCommsDisplay,
   DynamicMonitorDisplay,
-  createDaylightSkylineWindowTexture,
-  createLightRugTexture,
-  createLightTerrazzoTexture,
   createNotebookTexture,
   createPlaqueTexture,
   createRugTexture,
@@ -23,7 +20,6 @@ export interface WorkshopWorldHandles {
   stationGroups: Record<Exclude<StationId, 'overview'>, THREE.Group>;
   monitorDisplay: DynamicMonitorDisplay;
   commsDisplay: DynamicCommsDisplay;
-  setTheme: (theme: 'light' | 'dark') => void;
   update: (elapsed: number, delta: number, hoveredStation: Exclude<StationId, 'overview'> | null) => void;
   dispose: () => void;
 }
@@ -69,24 +65,18 @@ export function buildWorkshopWorld(initialProject: ProjectRecord): WorkshopWorld
   // Procedural textures
   const walnutTex = createWalnutTexture();
   const terrazzoTex = createTerrazzoTexture();
-  const lightTerrazzoTex = createLightTerrazzoTexture();
   const rugTex = createRugTexture();
-  const lightRugTex = createLightRugTexture();
   const notebookTex = createNotebookTexture();
   const skylineTex = createSkylineWindowTexture();
-  const daylightSkylineTex = createDaylightSkylineWindowTexture();
   const plaqueTex = createPlaqueTexture();
   const sideCodeTex = createSideCodeTexture();
   const youtubeLabelTex = createYouTubeSignLabelTexture();
   disposableTextures.push(
     walnutTex,
     terrazzoTex,
-    lightTerrazzoTex,
     rugTex,
-    lightRugTex,
     notebookTex,
     skylineTex,
-    daylightSkylineTex,
     plaqueTex,
     sideCodeTex,
     youtubeLabelTex,
@@ -1103,53 +1093,6 @@ export function buildWorkshopWorld(initialProject: ProjectRecord): WorkshopWorld
     });
   };
 
-  const setTheme = (theme: 'light' | 'dark') => {
-    const isLight = theme === 'light';
-
-    groundStageMat.color.set(isLight ? '#eef0ea' : '#090c12');
-    groundStageMat.roughness = isLight ? 0.88 : 0.65;
-    groundStageMat.metalness = isLight ? 0.04 : 0.3;
-
-    floorMat.map = isLight ? lightTerrazzoTex : terrazzoTex;
-    floorMat.roughness = isLight ? 0.6 : 0.42;
-    floorMat.metalness = isLight ? 0.05 : 0.15;
-    floorMat.needsUpdate = true;
-
-    rugMat.map = isLight ? lightRugTex : rugTex;
-    rugMat.needsUpdate = true;
-
-    wallMat.color.set(isLight ? '#f7f8f4' : '#1e2738');
-    wallMat.roughness = isLight ? 0.9 : 0.82;
-    trimMat.color.set(isLight ? '#d5dad0' : '#232c3d');
-    darkMetalMat.color.set(isLight ? '#383c34' : '#1b2230');
-
-    perimeterStripMat.color.set(isLight ? '#c9ed72' : '#f0a352');
-    perimeterStripMat.emissive.set(isLight ? '#c9ed72' : '#f0a352');
-    perimeterStripMat.emissiveIntensity = isLight ? 0.42 : 0.9;
-
-    windowPaneMat.map = isLight ? daylightSkylineTex : skylineTex;
-    windowPaneMat.needsUpdate = true;
-
-    hemiLight.color.set(isLight ? '#ffffff' : '#a8c2f0');
-    hemiLight.groundColor.set(isLight ? '#d8ddd2' : '#2b2420');
-    hemiLight.intensity = isLight ? 2.15 : 1.15;
-
-    keyLight.color.set(isLight ? '#fffdf6' : '#ffddb5');
-    keyLight.intensity = isLight ? 2.5 : 1.9;
-
-    deskLampLight.intensity = isLight ? 1.35 : 4.2;
-    notebookLight.intensity = isLight ? 1.0 : 2.4;
-    holoLight.intensity = isLight ? 1.4 : 2.9;
-    windowFill.color.set(isLight ? '#fffef9' : '#7fa2ff');
-    windowFill.intensity = isLight ? 3.8 : 3.0;
-    commsLight.intensity = isLight ? 1.1 : 2.2;
-
-    dustMat.color.set(isLight ? '#969c8e' : '#f5c78e');
-    dustMat.opacity = isLight ? 0.2 : 0.45;
-    dustMat.blending = isLight ? THREE.NormalBlending : THREE.AdditiveBlending;
-    dustMat.needsUpdate = true;
-  };
-
   return {
     root,
     interactiveMeshes,
@@ -1162,7 +1105,6 @@ export function buildWorkshopWorld(initialProject: ProjectRecord): WorkshopWorld
     },
     monitorDisplay,
     commsDisplay,
-    setTheme,
     update,
     dispose,
   };

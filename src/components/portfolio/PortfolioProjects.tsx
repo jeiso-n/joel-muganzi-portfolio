@@ -31,10 +31,10 @@ const CATEGORY_TABS: {
   count: number;
   icon: typeof Cpu;
 }[] = [
-  { id: 'software', label: 'Featured Software', count: PROJECTS.length, icon: Cpu },
+  { id: 'software', label: 'Software', count: PROJECTS.length, icon: Cpu },
   { id: 'websites', label: 'Websites', count: WEBSITE_SHOWCASE.length, icon: Globe },
   { id: 'workflows', label: 'Workflows', count: CREATIVE_WORKFLOWS.length, icon: Workflow },
-  { id: 'in-development', label: 'In Development', count: IN_DEVELOPMENT_PROJECTS.length, icon: Hammer },
+  { id: 'in-development', label: 'In Dev', count: IN_DEVELOPMENT_PROJECTS.length, icon: Hammer },
 ];
 
 function getStatusBadgeClass(status: ProjectStatus): string {
@@ -60,11 +60,14 @@ export function PortfolioProjects({
     const isFeatured = index === 0 && Boolean(project.featuredBadge);
     const isExpanded = Boolean(expandedIds[project.id]);
     const isHighlighted = highlightedProjectId === project.id;
+    const previewTags = isExpanded ? project.technologies : project.technologies.slice(0, 5);
+    const hiddenTagCount = project.technologies.length - previewTags.length;
 
     return (
       <article
         key={project.id}
         id={`project-${project.id}`}
+        data-scroll-3d
         className={`pf-project-card ${isFeatured ? 'pf-project-card--featured' : ''} ${isHighlighted ? 'is-highlighted' : ''}`}
         aria-label={`${project.name} project showcase`}
       >
@@ -76,12 +79,12 @@ export function PortfolioProjects({
                 alt={project.previewImageAlt ?? `${project.name} preview`}
                 loading={isFeatured ? 'eager' : 'lazy'}
               />
-              <span className="pf-project-index-chip">PROJECT {project.index}</span>
+              <span className="pf-project-index-chip">{project.index}</span>
             </>
           ) : (
-            <div className="pf-blueprint-preview" aria-label={`${project.name} verified system overview`}>
+            <div className="pf-blueprint-preview" aria-label={`${project.name} architecture summary`}>
               <div className="pf-blueprint-top">
-                <span className="pf-blueprint-kicker">PROJECT {project.index} · ARCHITECTURE</span>
+                <span className="pf-blueprint-kicker">PROJECT {project.index}</span>
                 <span className="pf-blueprint-kicker">{project.status}</span>
               </div>
 
@@ -90,14 +93,6 @@ export function PortfolioProjects({
                   <div key={fact.label} className="pf-blueprint-fact">
                     <span className="pf-blueprint-fact-label">{fact.label}</span>
                     <span className="pf-blueprint-fact-val">{fact.value}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="pf-blueprint-modules">
-                {project.screenTheme.modules.map((mod) => (
-                  <div key={mod} className="pf-blueprint-mod">
-                    {mod}
                   </div>
                 ))}
               </div>
@@ -118,19 +113,16 @@ export function PortfolioProjects({
             <span className={getStatusBadgeClass(project.status)}>{project.status}</span>
           </div>
 
-          <div>
-            <h3 className="pf-project-title">{project.name}</h3>
-            {project.featuredBadge && <p className="pf-project-category">{project.category}</p>}
-          </div>
-
-          <p className="pf-project-desc">{project.description}</p>
+          <h3 className="pf-project-title">{project.name}</h3>
+          <p className="pf-project-desc">{project.tagline}</p>
 
           <div className="pf-tag-list" aria-label={`${project.name} technologies`}>
-            {project.technologies.map((tech) => (
+            {previewTags.map((tech) => (
               <span key={tech} className="pf-tag">
                 {tech}
               </span>
             ))}
+            {hiddenTagCount > 0 && <span className="pf-tag">+{hiddenTagCount}</span>}
           </div>
 
           <div className="pf-project-details">
@@ -140,24 +132,18 @@ export function PortfolioProjects({
               aria-expanded={isExpanded}
               onClick={() => toggleExpand(project.id)}
             >
-              <span>{isExpanded ? 'Hide technical details' : 'Problem solved & verified scope'}</span>
+              <span>{isExpanded ? 'Hide details' : 'Read architecture & scope'}</span>
               {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
             </button>
 
             {isExpanded && (
               <div className="pf-details-panel">
-                <div>
-                  <h4 className="pf-details-label">Problem Being Solved</h4>
-                  <p className="pf-sub-copy">{project.problemSolved}</p>
-                </div>
-                <div>
-                  <h4 className="pf-details-label">Verified Implementation</h4>
-                  <ul className="pf-bullet-list">
-                    {project.architectureHighlights.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
+                <p className="pf-sub-copy">{project.problemSolved}</p>
+                <ul className="pf-bullet-list">
+                  {project.architectureHighlights.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
               </div>
             )}
           </div>
@@ -171,7 +157,7 @@ export function PortfolioProjects({
                 className="pf-btn-primary pf-btn-sm"
               >
                 <Globe size={14} aria-hidden="true" />
-                <span>Explore Live Project</span>
+                <span>Live Demo</span>
                 <ExternalLink size={12} aria-hidden="true" />
               </a>
             )}
@@ -184,13 +170,13 @@ export function PortfolioProjects({
                 className={project.liveDemoUrl ? 'pf-btn-secondary pf-btn-sm' : 'pf-btn-primary pf-btn-sm'}
               >
                 <GitBranch size={14} aria-hidden="true" />
-                <span>View Source Code</span>
+                <span>Source Code</span>
                 <ExternalLink size={12} aria-hidden="true" />
               </a>
             ) : (
               <span className="pf-private-note">
                 <Lock size={13} aria-hidden="true" />
-                <span>{project.repository.label}</span>
+                <span>Private Repo</span>
               </span>
             )}
           </div>
@@ -201,7 +187,7 @@ export function PortfolioProjects({
 
   return (
     <section id="projects" className="pf-section" aria-labelledby="projects-heading">
-      <div className="pf-container" data-scroll-3d>
+      <div className="pf-container">
         <div className="pf-section-header">
           <div>
             <div className="pf-kicker">
@@ -209,12 +195,8 @@ export function PortfolioProjects({
               Selected Work
             </div>
             <h2 id="projects-heading" className="pf-heading">
-              Projects &amp; Product Builds
+              Projects
             </h2>
-            <p className="pf-lead">
-              Software applications, live websites, creative production workflows, and active
-              builds—presented honestly with verified implementation scope and working links.
-            </p>
           </div>
 
           <div
@@ -253,7 +235,7 @@ export function PortfolioProjects({
         {activeCategory === 'websites' && (
           <div className="pf-websites-grid" role="tabpanel" aria-label="Websites and Digital Experiences">
             {WEBSITE_SHOWCASE.map((site) => (
-              <article key={site.id} className="pf-project-card" aria-label={site.name}>
+              <article key={site.id} data-scroll-3d className="pf-project-card" aria-label={site.name}>
                 <div className="pf-project-media">
                   <img
                     src={site.previewImageUrl}
@@ -266,17 +248,11 @@ export function PortfolioProjects({
                 <div className="pf-project-body">
                   <div className="pf-project-meta-row">
                     <span className="pf-blueprint-kicker">{site.category}</span>
-                    <span className="pf-status-badge pf-status-badge--live">Live Website</span>
+                    <span className="pf-status-badge pf-status-badge--live">Live</span>
                   </div>
 
                   <h3 className="pf-project-title">{site.name}</h3>
-                  <p className="pf-project-desc">{site.description}</p>
-
-                  <ul className="pf-bullet-list">
-                    {site.highlights.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
+                  <p className="pf-project-desc">{site.monitorPayload.tagline}</p>
 
                   <div className="pf-project-actions">
                     <a
@@ -286,7 +262,7 @@ export function PortfolioProjects({
                       className="pf-btn-primary pf-btn-sm"
                     >
                       <Globe size={14} aria-hidden="true" />
-                      <span>Visit Website</span>
+                      <span>Visit Site</span>
                       <ExternalLink size={12} aria-hidden="true" />
                     </a>
 
@@ -298,7 +274,7 @@ export function PortfolioProjects({
                         className="pf-btn-secondary pf-btn-sm"
                       >
                         <GitBranch size={14} aria-hidden="true" />
-                        <span>View Source Code</span>
+                        <span>Source</span>
                         <ExternalLink size={12} aria-hidden="true" />
                       </a>
                     )}
@@ -313,33 +289,22 @@ export function PortfolioProjects({
         {activeCategory === 'workflows' && (
           <div role="tabpanel" aria-label="Creative Production Workflows">
             {CREATIVE_WORKFLOWS.map((workflow) => (
-              <article key={workflow.id} className="pf-card" aria-label={workflow.name}>
-                <div className="pf-hero-grid" style={{ gap: '2rem', alignItems: 'center' }}>
+              <article key={workflow.id} data-scroll-3d className="pf-card" aria-label={workflow.name}>
+                <div className="pf-hero-grid" style={{ gap: '1.5rem', alignItems: 'center' }}>
                   <div>
-                    <div className="pf-project-meta-row" style={{ marginBottom: '0.9rem' }}>
+                    <div className="pf-project-meta-row" style={{ marginBottom: '0.75rem' }}>
                       <span className="pf-featured-pill">
                         <Workflow size={12} aria-hidden="true" />
                         <span>{workflow.badge}</span>
                       </span>
-                      <span className="pf-status-badge pf-status-badge--active">
-                        Reference Workflow
-                      </span>
                     </div>
 
-                    <h3 className="pf-project-title" style={{ fontSize: '1.75rem' }}>
-                      {workflow.name}
-                    </h3>
-                    <p className="pf-project-desc" style={{ marginTop: '0.75rem' }}>
-                      {workflow.summary}
-                    </p>
-                    <p
-                      className="pf-sub-copy"
-                      style={{ marginTop: '0.65rem', color: 'var(--ink-primary)', fontWeight: 500 }}
-                    >
-                      {workflow.clarification}
+                    <h3 className="pf-project-title">{workflow.name}</h3>
+                    <p className="pf-project-desc" style={{ marginTop: '0.5rem' }}>
+                      {workflow.monitorPayload.tagline} {workflow.clarification}
                     </p>
 
-                    <div className="pf-tag-list" style={{ marginTop: '1.1rem' }}>
+                    <div className="pf-tag-list" style={{ marginTop: '0.9rem' }}>
                       {workflow.tools.map((tool) => (
                         <span key={tool} className="pf-tag">
                           {tool}
@@ -347,7 +312,7 @@ export function PortfolioProjects({
                       ))}
                     </div>
 
-                    <div className="pf-project-actions" style={{ marginTop: '1.35rem' }}>
+                    <div className="pf-project-actions" style={{ marginTop: '1.1rem' }}>
                       <a
                         href={workflow.repositoryUrl}
                         target="_blank"
@@ -355,7 +320,7 @@ export function PortfolioProjects({
                         className="pf-btn-primary pf-btn-sm"
                       >
                         <GitBranch size={14} aria-hidden="true" />
-                        <span>View Workflow Repository</span>
+                        <span>Workflow Repo</span>
                         <ExternalLink size={12} aria-hidden="true" />
                       </a>
                     </div>
@@ -375,45 +340,17 @@ export function PortfolioProjects({
                           alt={workflow.previewImageAlt ?? workflow.name}
                         />
                       </div>
-                      {workflow.previewCaption && (
-                        <figcaption
-                          style={{
-                            marginTop: '0.55rem',
-                            fontFamily: 'var(--font-mono)',
-                            fontSize: '0.72rem',
-                            color: 'var(--ink-secondary)',
-                          }}
-                        >
-                          {workflow.previewCaption}
-                        </figcaption>
-                      )}
                     </figure>
                   )}
                 </div>
 
-                <div style={{ marginTop: '1.85rem', paddingTop: '1.5rem', borderTop: '1px solid var(--border-subtle)' }}>
-                  <h4 className="pf-details-label">5-Stage Production Pipeline</h4>
-                  <div className="pf-pipeline-grid">
-                    {workflow.stages.map((stage) => (
-                      <div key={stage.step} className="pf-pipeline-step">
-                        <span className="pf-step-num">{stage.step}</span>
-                        <span className="pf-step-title">{stage.title}</span>
-                        <p className="pf-step-detail">{stage.detail}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div style={{ marginTop: '1.5rem', paddingTop: '1.25rem', borderTop: '1px solid var(--border-subtle)' }}>
-                  <h4 className="pf-details-label">Verified Progress &amp; Experimental Status</h4>
-                  <ul className="pf-bullet-list">
-                    {workflow.verifiedProgress.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                  <p className="pf-sub-copy" style={{ marginTop: '0.65rem' }}>
-                    {workflow.experimentalNote}
-                  </p>
+                <div className="pf-pipeline-grid">
+                  {workflow.stages.map((stage) => (
+                    <div key={stage.step} className="pf-pipeline-step">
+                      <span className="pf-step-num">{stage.step}</span>
+                      <span className="pf-step-title">{stage.title}</span>
+                    </div>
+                  ))}
                 </div>
               </article>
             ))}
@@ -426,13 +363,14 @@ export function PortfolioProjects({
             {IN_DEVELOPMENT_PROJECTS.map((item) => (
               <article
                 key={item.id}
+                data-scroll-3d
                 className="pf-project-card pf-project-card--featured"
                 aria-label={item.name}
               >
                 <div className="pf-project-media">
                   <div className="pf-blueprint-preview">
                     <div className="pf-blueprint-top">
-                      <span className="pf-blueprint-kicker">CURRENTLY IN DEVELOPMENT</span>
+                      <span className="pf-blueprint-kicker">IN DEVELOPMENT</span>
                       <span className="pf-blueprint-kicker">{item.statusLabel}</span>
                     </div>
 
@@ -441,14 +379,6 @@ export function PortfolioProjects({
                         <div key={fact.label} className="pf-blueprint-fact">
                           <span className="pf-blueprint-fact-label">{fact.label}</span>
                           <span className="pf-blueprint-fact-val">{fact.value}</span>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="pf-blueprint-modules">
-                      {item.monitorPayload.modules.map((mod) => (
-                        <div key={mod} className="pf-blueprint-mod">
-                          {mod}
                         </div>
                       ))}
                     </div>
@@ -464,21 +394,10 @@ export function PortfolioProjects({
                   </div>
 
                   <h3 className="pf-project-title">{item.name}</h3>
-                  <p className="pf-project-desc">{item.description}</p>
-
-                  <div>
-                    <h4 className="pf-details-label">Verified Engineering Progress</h4>
-                    <ul className="pf-bullet-list">
-                      {item.currentProgress.map((point) => (
-                        <li key={point}>{point}</li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <p className="pf-sub-copy">{item.upcomingScope}</p>
+                  <p className="pf-project-desc">{item.monitorPayload.tagline}</p>
 
                   <div className="pf-tag-list">
-                    {item.technologies.map((tech) => (
+                    {item.technologies.slice(0, 6).map((tech) => (
                       <span key={tech} className="pf-tag">
                         {tech}
                       </span>
@@ -493,7 +412,7 @@ export function PortfolioProjects({
                       className="pf-btn-primary pf-btn-sm"
                     >
                       <GitBranch size={14} aria-hidden="true" />
-                      <span>View GitHub Repository</span>
+                      <span>GitHub Repo</span>
                       <ExternalLink size={12} aria-hidden="true" />
                     </a>
                   </div>

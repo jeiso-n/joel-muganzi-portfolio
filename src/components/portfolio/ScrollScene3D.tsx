@@ -130,28 +130,29 @@ export function ScrollScene3D({
 
     const applyThemeMaterials = (nextTheme: 'light' | 'dark') => {
       if (nextTheme === 'light') {
-        ceramicMat.color.set('#ffffff');
-        ceramicMat.roughness = 0.24;
+        // High-contrast anodized stone & graphite plates so nothing blends into light backgrounds
+        ceramicMat.color.set('#b8c0b0');
+        ceramicMat.roughness = 0.34;
         charcoalMat.color.set('#20221d');
-        sageMetalMat.color.set('#dde2d6');
-        limeMat.emissiveIntensity = 0.14;
-        wireMat.color.set('#686b63');
-        wireMat.opacity = 0.22;
-        hemiLight.intensity = 1.95;
-        hemiLight.groundColor.set('#d7dcd0');
+        sageMetalMat.color.set('#6d7466');
+        limeMat.emissiveIntensity = 0.16;
+        wireMat.color.set('#383d33');
+        wireMat.opacity = 0.3;
+        hemiLight.intensity = 1.75;
+        hemiLight.groundColor.set('#bfc6b8');
         keyLight.intensity = 2.25;
         rimLight.intensity = 1.15;
       } else {
-        ceramicMat.color.set('#272b24');
+        ceramicMat.color.set('#343a30');
         ceramicMat.roughness = 0.32;
         charcoalMat.color.set('#e8ece2');
-        sageMetalMat.color.set('#3b4237');
-        limeMat.emissiveIntensity = 0.34;
+        sageMetalMat.color.set('#555f4f');
+        limeMat.emissiveIntensity = 0.36;
         wireMat.color.set('#c9ed72');
-        wireMat.opacity = 0.28;
-        hemiLight.intensity = 1.45;
+        wireMat.opacity = 0.3;
+        hemiLight.intensity = 1.5;
         hemiLight.groundColor.set('#1a1d18');
-        keyLight.intensity = 2.1;
+        keyLight.intensity = 2.15;
         rimLight.intensity = 1.65;
       }
     };

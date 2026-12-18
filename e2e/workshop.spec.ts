@@ -116,11 +116,11 @@ test.describe('Joel Muganzi — Light Editorial Portfolio & Optional 3D Studio',
 
     await expect(page.locator('#hero-heading')).toBeVisible();
     await expect(page.locator('.pf-hero-3d-stage canvas')).toBeVisible();
-    await page.getByRole('tab', { name: /CAD Explode/i }).click();
+    await page.getByRole('tab', { name: /^CAD$/i }).click();
     await expect(page.locator('.pf-scroll-3d-phase')).toContainText('Exploded CAD Layers');
-    await page.getByRole('tab', { name: /Orbital AI/i }).click();
+    await page.getByRole('tab', { name: /^Orbital$/i }).click();
     await expect(page.locator('.pf-scroll-3d-phase')).toContainText('Orbital AI Systems');
-    await page.getByRole('tab', { name: /Scroll Sync/i }).click();
+    await page.getByRole('tab', { name: /^Scroll$/i }).click();
     await expect
       .poll(() =>
         page.locator('.pf-hero-strip-thumb').evaluate((el: HTMLImageElement) => el.naturalWidth),
@@ -141,10 +141,10 @@ test.describe('Joel Muganzi — Light Editorial Portfolio & Optional 3D Studio',
 
     await expect(softwareCards.nth(0)).toContainText('PRIMARY FEATURE PROJECT');
     await expect(
-      softwareCards.nth(0).getByRole('link', { name: /Explore Live Project/i }),
+      softwareCards.nth(0).getByRole('link', { name: /Live Demo/i }),
     ).toHaveAttribute('href', 'https://jeiso-n.github.io/victoria-university-navigator/');
     await expect(
-      softwareCards.nth(0).getByRole('link', { name: /View Source Code/i }),
+      softwareCards.nth(0).getByRole('link', { name: /Source Code/i }),
     ).toHaveAttribute('href', 'https://github.com/jeiso-n/victoria-university-navigator');
 
     // Verify CodeSound Sync real PySide6 WebP preview decodes cleanly
@@ -156,8 +156,8 @@ test.describe('Joel Muganzi — Light Editorial Portfolio & Optional 3D Studio',
       .toBeGreaterThan(200);
 
     // Verify expandable technical details toggle
-    await softwareCards.nth(0).getByRole('button', { name: /Problem solved/i }).click();
-    await expect(softwareCards.nth(0).getByText('Problem Being Solved')).toBeVisible();
+    await softwareCards.nth(0).getByRole('button', { name: /Read architecture/i }).click();
+    await expect(softwareCards.nth(0).locator('.pf-details-panel')).toBeVisible();
 
     // 3b. Websites tab (Enjo Constructions, Vee Creations, T&T Junior School)
     const projectTabs = page.locator(
@@ -189,7 +189,7 @@ test.describe('Joel Muganzi — Light Editorial Portfolio & Optional 3D Studio',
     // 3d. In Development tab (Surgeventa)
     await projectTabs.nth(3).click();
     await expect(page.getByRole('heading', { name: 'Surgeventa' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /View GitHub Repository/i })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: /GitHub Repo/i })).toHaveAttribute(
       'href',
       'https://github.com/jeiso-n/surgeventa',
     );
@@ -197,21 +197,23 @@ test.describe('Joel Muganzi — Light Editorial Portfolio & Optional 3D Studio',
     // Switch back to Featured Software
     await projectTabs.nth(0).click();
 
-    // 4. About section — Victoria University SE, Cybersecurity self-learning, Blender 3D, SQL
+    // 4. About section — Victoria University, Cybersecurity learning, Blender 3D, SQL
     await expect(
-      page.getByText(/Software Engineering Studies — Victoria University/i),
+      page.getByRole('heading', { name: 'Victoria University', exact: true }),
     ).toBeVisible();
-    await expect(page.getByText(/Independent Cybersecurity Fundamentals Learning/i)).toBeVisible();
-    await expect(page.getByText(/3D & Digital Creativity — Blender and Visual Storytelling/i)).toBeVisible();
-    await expect(page.getByText(/Practical SQL & Database Learning/i)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Security-Conscious Habits' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Spatial Storytelling' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'MySQL & PostgreSQL' })).toBeVisible();
 
-    // 5. Skills & AI-Powered Engineering — interactive pillar switch & categorized technologies
+    // 5. Skills & AI-Powered Engineering — interactive pillar switch & compact skill chips
     await expect(
       page.getByRole('heading', { name: /Building With AI\. Engineering With Discipline\./i }),
     ).toBeVisible();
     await page.getByRole('tab', { name: /Cybersecurity Fundamentals/i }).click();
     await expect(page.getByText(/Input and URL validation/i)).toBeVisible();
     await expect(page.locator('#skills .pf-skill-cat-card')).toHaveCount(4);
+    await page.locator('#skills').getByRole('button', { name: 'Three.js & WebGL' }).click();
+    await expect(page.locator('.pf-skill-inspector')).toContainText('Victoria University Navigator');
 
     // 6. Achievements & Developer Communities — all 11 badges decoded + accessible modal
     const badgeCards = page.locator('#achievements-wall .pf-badge-card');
@@ -289,14 +291,16 @@ test.describe('Joel Muganzi — Light Editorial Portfolio & Optional 3D Studio',
     await page.getByRole('button', { name: /Switch to light mode/i }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
-    // 10. Optional Interactive 3D Studio opens in Light Mode, toggles to Dark Mode & exits cleanly
+    // Desktop floating Back-to-Top button appears when scrolled down
+    await page.evaluate(() => window.scrollTo(0, 900));
+    await expect(page.getByRole('button', { name: 'Scroll back to top' })).toBeVisible();
+    await page.getByRole('button', { name: 'Scroll back to top' }).click();
+
+    // 10. Optional Interactive 3D Studio stays strictly in high-contrast Dark Mode (no broken 3D Light Mode)
     await primaryNav.getByRole('button', { name: /3D Studio/i }).click();
-    await expect(page.locator('.workshop-shell')).toHaveAttribute('data-workshop-theme', 'light');
     await expect(page.locator('.workshop-canvas-host canvas')).toBeVisible();
-    await page.getByRole('button', { name: /Switch 3D studio to dark mode/i }).click();
-    await expect(page.locator('.workshop-shell')).toHaveAttribute('data-workshop-theme', 'dark');
-    await page.getByRole('button', { name: /Switch 3D studio to light mode/i }).click();
-    await expect(page.locator('.workshop-shell')).toHaveAttribute('data-workshop-theme', 'light');
+    await expect(page.getByRole('button', { name: /Switch 3D studio to light mode/i })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Switch 3D studio to dark mode/i })).toHaveCount(0);
     await page.getByRole('button', { name: /Exit 3D Studio/i }).click();
     await expect(page.locator('#hero-heading')).toBeVisible();
 
@@ -324,6 +328,22 @@ test.describe('Joel Muganzi — Light Editorial Portfolio & Optional 3D Studio',
       () => document.documentElement.scrollWidth > window.innerWidth,
     );
     expect(mobileOverflow).toBe(false);
+
+    // Mobile bottom thumb-dock is visible and jumps straight to Projects; Projects card stays fully visible (never opacity 0.01)
+    const mobileDock = page.getByRole('navigation', { name: 'Quick mobile navigation' });
+    await expect(mobileDock).toBeVisible();
+    await mobileDock.getByRole('button', { name: 'Projects' }).click();
+    await page.waitForTimeout(350);
+    const cardOpacity = await page
+      .locator('#projects .pf-project-card')
+      .first()
+      .evaluate((el) => parseFloat(getComputedStyle(el).opacity));
+    expect(cardOpacity).toBeGreaterThanOrEqual(0.9);
+
+    // Mobile bottom thumb-dock jumps straight to Badges and Top cleanly
+    await mobileDock.getByRole('button', { name: 'Badges' }).click();
+    await expect(page.locator('#achievements-wall .pf-badge-card').first()).toBeVisible();
+    await mobileDock.getByRole('button', { name: 'Top' }).click();
 
     // Mobile hamburger drawer opens & navigates
     await page.getByRole('button', { name: /Open navigation menu/i }).click();

@@ -18,9 +18,9 @@ const FORMATION_CONTROLS: {
   label: string;
   icon: typeof Sparkles;
 }[] = [
-  { id: 'auto', label: 'Scroll Sync', icon: Sparkles },
-  { id: 'exploded', label: 'CAD Explode', icon: Layers },
-  { id: 'orbital', label: 'Orbital AI', icon: Orbit },
+  { id: 'auto', label: 'Scroll', icon: Sparkles },
+  { id: 'exploded', label: 'CAD', icon: Layers },
+  { id: 'orbital', label: 'Orbital', icon: Orbit },
 ];
 
 export function HeroSection({
@@ -39,20 +39,17 @@ export function HeroSection({
           <div>
             <div className="pf-availability-pill">
               <span className="pf-status-dot" aria-hidden="true" />
-              <span>{PROFILE.location} · Open to Software &amp; Product Collaborations</span>
+              <span>{PROFILE.location} · Open to Collaborations</span>
             </div>
 
             <h1 id="hero-heading" className="pf-hero-title">
-              Building practical digital products with{' '}
-              <span className="pf-hero-highlight">disciplined engineering</span> and AI-assisted
-              workflows.
+              Building useful software with{' '}
+              <span className="pf-hero-highlight">disciplined engineering</span> &amp; AI.
             </h1>
 
             <p className="pf-hero-copy">
-              I&apos;m <strong>{PROFILE.fullName}</strong> ({PROFILE.handle})—a software developer
-              pursuing a Software Engineering certificate at Victoria University, independently
-              studying cybersecurity fundamentals, and turning real-world ideas into usable,
-              well-tested software.
+              <strong>{PROFILE.fullName}</strong> ({PROFILE.handle}) — Software Engineering student
+              at Victoria University building web apps, desktop tools, and secure AI workflows.
             </p>
 
             <div className="pf-btn-row">
@@ -64,7 +61,7 @@ export function HeroSection({
                   onNavigate('projects');
                 }}
               >
-                <span>Explore Projects</span>
+                <span>Projects</span>
                 <ArrowRight size={16} aria-hidden="true" />
               </a>
 
@@ -77,7 +74,7 @@ export function HeroSection({
                 }}
               >
                 <Mail size={15} aria-hidden="true" />
-                <span>Get in Touch</span>
+                <span>Contact</span>
               </a>
 
               {webglAvailable && (
@@ -85,33 +82,25 @@ export function HeroSection({
                   type="button"
                   className="pf-btn-secondary"
                   onClick={onLaunch3D}
-                  title="Launch the full interactive 3D Digital Workshop room"
+                  title="Launch the interactive 3D Digital Workshop room"
                 >
                   <Box size={15} aria-hidden="true" />
-                  <span>Full 3D Room</span>
+                  <span>3D Room</span>
                 </button>
               )}
-            </div>
-
-            <div className="pf-hero-roles" aria-label="Core focus areas">
-              {PROFILE.roles.slice(0, 5).map((role) => (
-                <span key={role} className="pf-role-tag">
-                  {role}
-                </span>
-              ))}
             </div>
           </div>
 
           <aside
             className="pf-hero-visual"
-            aria-label="Interactive 3D kinetic sculpture and featured project showcase"
+            aria-label="Interactive 3D sculpture and primary project"
           >
             <div className="pf-hero-visual-top">
               <span className="pf-hero-visual-label">
                 <span className="pf-kicker-dot" aria-hidden="true" />
-                Interactive 3D · Drag or Scroll
+                Drag or Scroll · 3D
               </span>
-              <span className="pf-status-badge pf-status-badge--live">Live WebGL</span>
+              <span className="pf-status-badge pf-status-badge--live">WebGL</span>
             </div>
 
             {webglAvailable ? (
@@ -163,7 +152,7 @@ export function HeroSection({
                 />
               )}
               <div className="pf-hero-strip-copy">
-                <span className="pf-hero-strip-kicker">PRIMARY FEATURE PROJECT</span>
+                <span className="pf-hero-strip-kicker">PRIMARY FEATURE</span>
                 <h2 className="pf-hero-visual-title">{primaryProject.name}</h2>
               </div>
 
@@ -183,16 +172,16 @@ export function HeroSection({
 
             <div className="pf-hero-facts" aria-label="Verified portfolio inventory">
               <div className="pf-fact-box">
-                <span className="pf-fact-value">{PROJECTS.length} Software</span>
-                <span className="pf-fact-label">Verified builds</span>
+                <span className="pf-fact-value">{PROJECTS.length}</span>
+                <span className="pf-fact-label">Software</span>
               </div>
               <div className="pf-fact-box">
-                <span className="pf-fact-value">{WEBSITE_SHOWCASE.length} Websites</span>
-                <span className="pf-fact-label">Live web work</span>
+                <span className="pf-fact-value">{WEBSITE_SHOWCASE.length}</span>
+                <span className="pf-fact-label">Websites</span>
               </div>
               <div className="pf-fact-box">
-                <span className="pf-fact-value">{DEVELOPER_BADGES.length} Badges</span>
-                <span className="pf-fact-label">Verified earned</span>
+                <span className="pf-fact-value">{DEVELOPER_BADGES.length}</span>
+                <span className="pf-fact-label">Badges</span>
               </div>
             </div>
           </aside>

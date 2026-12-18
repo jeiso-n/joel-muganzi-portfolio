@@ -4,6 +4,7 @@ import { IntroOverlay } from './components/IntroOverlay';
 import { StationDrawer } from './components/StationDrawer';
 import { StudioHud } from './components/StudioHud';
 import { HeroSection } from './components/portfolio/HeroSection';
+import { MobileBottomNav } from './components/portfolio/MobileBottomNav';
 import { Navbar } from './components/portfolio/Navbar';
 import { PortfolioAbout } from './components/portfolio/PortfolioAbout';
 import { PortfolioAchievements } from './components/portfolio/PortfolioAchievements';
@@ -405,12 +406,11 @@ export function App() {
         : 'ASSEMBLING WORKSTATION & DISPLAYS';
 
     return (
-      <div className="workshop-shell" data-workshop-theme={theme}>
+      <div className="workshop-shell">
         {use3D ? (
           <Suspense fallback={null}>
             <WorkshopCanvas
               sound={soundRef.current}
-              theme={theme}
               entered={entered3D}
               skipIntroMotion={skipIntroMotion}
               activeStation={activeStation}
@@ -449,13 +449,11 @@ export function App() {
         {entered3D && (
           <StudioHud
             activeStation={activeStation}
-            theme={theme}
             soundEnabled={soundEnabled}
             showHotspots={showHotspots}
             use3D={use3D}
             webglAvailable={webglAvailable}
             onSelectStation={handleSelectStation}
-            onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
             onToggleSound={handleToggleSound}
             onToggleHotspots={() => setShowHotspots((v) => !v)}
             onToggleRenderMode={() => {
@@ -555,6 +553,11 @@ export function App() {
         webglAvailable={webglAvailable}
         onNavigate={handleEditorialNavigate}
         onLaunch3D={handleLaunch3D}
+      />
+
+      <MobileBottomNav
+        activeSection={activeEditorialSection}
+        onNavigate={handleEditorialNavigate}
       />
     </div>
   );

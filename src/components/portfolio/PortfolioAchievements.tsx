@@ -17,8 +17,10 @@ export function PortfolioAchievements() {
   const [selectedCategory, setSelectedCategory] = useState<BadgeFilter>('All');
   const [activeBadgeId, setActiveBadgeId] = useState<string | null>(null);
 
-  const visibleCategories: BadgeCategory[] =
-    selectedCategory === 'All' ? BADGE_CATEGORIES : [selectedCategory];
+  const visibleBadges =
+    selectedCategory === 'All'
+      ? DEVELOPER_BADGES
+      : DEVELOPER_BADGES.filter((b) => b.category === selectedCategory);
 
   const activeIndex = activeBadgeId
     ? DEVELOPER_BADGES.findIndex((b) => b.id === activeBadgeId)
@@ -61,7 +63,7 @@ export function PortfolioAchievements() {
       className="pf-section pf-section--tinted"
       aria-labelledby="achievements-heading"
     >
-      <div className="pf-container" id="achievements-wall" data-scroll-3d>
+      <div className="pf-container" id="achievements-wall">
         <div className="pf-section-header">
           <div>
             <div className="pf-kicker">
@@ -69,13 +71,8 @@ export function PortfolioAchievements() {
               Learning. Building. Connecting.
             </div>
             <h2 id="achievements-heading" className="pf-heading">
-              Achievements &amp; Developer Communities
+              Achievements ({DEVELOPER_BADGES.length})
             </h2>
-            <p className="pf-lead">
-              {DEVELOPER_BADGES.length} verified badges spanning developer programs, GDG Cloud
-              Kampala &amp; DevFest community participation, and AI development tools—presented
-              honestly as earned community and tool milestones rather than formal certifications.
-            </p>
           </div>
 
           <a
@@ -84,9 +81,9 @@ export function PortfolioAchievements() {
             rel="noopener noreferrer"
             className="pf-btn-primary pf-btn-sm"
           >
-            <Award size={15} aria-hidden="true" />
-            <span>View Google Developer Profile</span>
-            <ExternalLink size={13} aria-hidden="true" />
+            <Award size={14} aria-hidden="true" />
+            <span>Google Developer Profile</span>
+            <ExternalLink size={12} aria-hidden="true" />
           </a>
         </div>
 
@@ -100,6 +97,14 @@ export function PortfolioAchievements() {
               category === 'All'
                 ? DEVELOPER_BADGES.length
                 : DEVELOPER_BADGES.filter((b) => b.category === category).length;
+            const shortLabel =
+              category === 'Developer Communities & Events'
+                ? 'Communities'
+                : category === 'Developer Programs'
+                  ? 'Programs'
+                  : category === 'AI & Development Tools'
+                    ? 'AI & Tools'
+                    : 'All';
             return (
               <button
                 key={category}
@@ -109,63 +114,48 @@ export function PortfolioAchievements() {
                 className={`pf-tab-btn ${selectedCategory === category ? 'is-active' : ''}`}
                 onClick={() => setSelectedCategory(category)}
               >
-                <span>{category}</span>
+                <span>{shortLabel}</span>
                 <span className="pf-tab-count">{count}</span>
               </button>
             );
           })}
         </div>
 
-        <div className="pf-badges-groups">
-          {visibleCategories.map((category) => {
-            const items = DEVELOPER_BADGES.filter((b) => b.category === category);
+        <div className="pf-badge-grid" style={{ marginTop: '1.5rem' }}>
+          {visibleBadges.map((badge) => {
+            const isMicrosoft = badge.ecosystem === 'Microsoft / GitHub';
             return (
-              <div key={category}>
-                <div className="pf-badge-group-head">
-                  <h3 className="pf-badge-group-title" style={{ margin: 0 }}>
-                    {category}
-                  </h3>
-                  <span className="pf-tab-count">{items.length}</span>
+              <button
+                key={badge.id}
+                type="button"
+                data-scroll-3d
+                className="pf-badge-card"
+                onClick={() => setActiveBadgeId(badge.id)}
+                aria-label={`Inspect badge: ${badge.name}`}
+              >
+                <div className="pf-badge-stage">
+                  <img
+                    src={badge.imageUrl}
+                    alt={badge.imageAlt}
+                    className="pf-badge-img"
+                    loading="lazy"
+                  />
                 </div>
 
-                <div className="pf-badge-grid">
-                  {items.map((badge) => {
-                    const isMicrosoft = badge.ecosystem === 'Microsoft / GitHub';
-                    return (
-                      <button
-                        key={badge.id}
-                        type="button"
-                        className="pf-badge-card"
-                        onClick={() => setActiveBadgeId(badge.id)}
-                        aria-label={`Inspect badge: ${badge.name}`}
-                      >
-                        <div className="pf-badge-stage">
-                          <img
-                            src={badge.imageUrl}
-                            alt={badge.imageAlt}
-                            className="pf-badge-img"
-                            loading="lazy"
-                          />
-                        </div>
+                <span
+                  className={`pf-badge-eco ${isMicrosoft ? 'pf-badge-eco--ms' : ''}`}
+                >
+                  {isMicrosoft ? 'Microsoft / GitHub' : 'Google Developer'}
+                </span>
 
-                        <span
-                          className={`pf-badge-eco ${isMicrosoft ? 'pf-badge-eco--ms' : ''}`}
-                        >
-                          {isMicrosoft ? 'Microsoft / GitHub' : 'Google Developer'}
-                        </span>
+                <span className="pf-badge-name">{badge.name}</span>
 
-                        <span className="pf-badge-name">{badge.name}</span>
-
-                        <span className="pf-badge-date">
-                          {badge.eventDetail
-                            ? `${badge.eventDetail} · ${badge.earnedDate}`
-                            : badge.earnedDate ?? badge.dateNote}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+                <span className="pf-badge-date">
+                  {badge.eventDetail
+                    ? `${badge.eventDetail} · ${badge.earnedDate}`
+                    : badge.earnedDate ?? badge.dateNote}
+                </span>
+              </button>
             );
           })}
         </div>
@@ -186,7 +176,7 @@ export function PortfolioAchievements() {
               >
                 <div className="badge-modal-topbar">
                   <span className="pf-blueprint-kicker">
-                    {activeBadge.category} · #{String(activeBadge.order).padStart(2, '0')} of{' '}
+                    {activeBadge.category} · #{String(activeBadge.order).padStart(2, '0')} /{' '}
                     {DEVELOPER_BADGES.length}
                   </span>
                   <button
@@ -259,7 +249,7 @@ export function PortfolioAchievements() {
                       rel="noopener noreferrer"
                       className="pf-btn-primary pf-btn-sm"
                     >
-                      <span>Google Developer Profile</span>
+                      <span>Profile</span>
                       <ExternalLink size={13} />
                     </a>
                   )}

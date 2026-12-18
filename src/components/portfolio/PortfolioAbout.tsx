@@ -1,4 +1,4 @@
-import { Box, Database, GraduationCap } from 'lucide-react';
+import { Box, Database, GraduationCap, ShieldCheck } from 'lucide-react';
 import { PROFILE } from '../../data/portfolio';
 import type { EditorialSectionId } from '../../utils/workshopHash';
 
@@ -13,114 +13,99 @@ export function PortfolioAbout({
   onLaunch3D,
   onNavigate,
 }: PortfolioAboutProps) {
-  const { creativeBackground } = PROFILE;
-
   return (
     <section
       id="about"
       className="pf-section pf-section--tinted"
       aria-labelledby="about-heading"
     >
-      <div className="pf-container" data-scroll-3d>
+      <div className="pf-container">
         <div className="pf-section-header">
           <div>
             <div className="pf-kicker">
               <span className="pf-kicker-dot" aria-hidden="true" />
-              About &amp; Profile
+              About
             </div>
             <h2 id="about-heading" className="pf-heading">
-              Engineering with curiosity, clarity, and practical focus.
+              Practical craft. Continuous learning.
             </h2>
           </div>
         </div>
 
-        <div className="pf-about-grid">
-          <div>
-            <blockquote className="pf-quote-block">{PROFILE.philosophy}</blockquote>
+        <blockquote className="pf-quote-block" data-scroll-3d>
+          {PROFILE.philosophy}
+        </blockquote>
 
-            <div className="pf-prose">
-              {PROFILE.storyParagraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
+        <div className="pf-bento-4">
+          <article className="pf-card pf-bento-card" data-scroll-3d>
+            <div className="pf-kicker">
+              <GraduationCap size={14} aria-hidden="true" />
+              Education
             </div>
+            <h3 className="pf-sub-title">Victoria University</h3>
+            <p className="pf-sub-copy">
+              Pursuing a Software Engineering certificate in Kampala, applying coursework directly
+              to shipped tools like the 12-level Victoria University Navigator.
+            </p>
+          </article>
 
-            <div className="pf-principles-grid" aria-label="Engineering principles">
-              {PROFILE.principles.map((item) => (
-                <div key={item.title} className="pf-principle-card">
-                  <h3 className="pf-principle-title">{item.title}</h3>
-                  <p className="pf-principle-desc">{item.detail}</p>
-                </div>
-              ))}
+          <article className="pf-card pf-bento-card" data-scroll-3d>
+            <div className="pf-kicker">
+              <ShieldCheck size={14} aria-hidden="true" />
+              Cybersecurity (Learning)
             </div>
-          </div>
+            <h3 className="pf-sub-title">Security-Conscious Habits</h3>
+            <p className="pf-sub-copy">
+              Independently studying application security fundamentals—secret hygiene, URL/input
+              validation, and least-privilege AI agent workflows.
+            </p>
+          </article>
 
-          <div className="pf-about-sidebar">
-            <article className="pf-card">
-              <div className="pf-kicker" style={{ marginBottom: '0.4rem' }}>
-                <GraduationCap size={14} aria-hidden="true" />
-                Education &amp; Cybersecurity Self-Learning
-              </div>
-              <div className="pf-timeline-list">
-                {PROFILE.educationAndSecurity.map((item) => (
-                  <div key={item.title} className="pf-timeline-item">
-                    <h3 className="pf-sub-title">{item.title}</h3>
-                    <p className="pf-sub-copy">{item.detail}</p>
-                  </div>
-                ))}
-              </div>
-            </article>
+          <article className="pf-card pf-bento-card" data-scroll-3d>
+            <div className="pf-kicker">
+              <Box size={14} aria-hidden="true" />
+              Blender &amp; 3D
+            </div>
+            <h3 className="pf-sub-title">Spatial Storytelling</h3>
+            <p className="pf-sub-copy">
+              Personal background exploring 3D animation in Blender—inspiring my Three.js campus
+              model and optional 3D Digital Workshop.
+            </p>
+            {webglAvailable && (
+              <button
+                type="button"
+                className="pf-btn-secondary pf-btn-sm"
+                style={{ marginTop: 'auto', alignSelf: 'flex-start' }}
+                onClick={onLaunch3D}
+              >
+                <Box size={13} aria-hidden="true" />
+                <span>Open 3D Room</span>
+              </button>
+            )}
+          </article>
 
-            <article className="pf-card">
-              <div className="pf-kicker" style={{ marginBottom: '0.4rem' }}>
-                <Box size={14} aria-hidden="true" />
-                {creativeBackground.title}
-              </div>
-              <p className="pf-sub-copy" style={{ marginBottom: '0.85rem' }}>
-                {creativeBackground.summary}
-              </p>
-              <ul className="pf-bullet-list">
-                {creativeBackground.highlights.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-              {webglAvailable && (
-                <div style={{ marginTop: '1rem' }}>
-                  <button
-                    type="button"
-                    className="pf-btn-secondary pf-btn-sm"
-                    onClick={onLaunch3D}
-                  >
-                    <Box size={14} aria-hidden="true" />
-                    <span>Explore Interactive 3D Workshop</span>
-                  </button>
-                </div>
-              )}
-            </article>
-
-            <article className="pf-card">
-              <div className="pf-kicker" style={{ marginBottom: '0.4rem' }}>
-                <Database size={14} aria-hidden="true" />
-                Practical SQL &amp; Database Learning
-              </div>
-              <p className="pf-sub-copy">
-                Hands-on relational database work across PostgreSQL, SQLite, IndexedDB, and MySQL
-                Workbench—paired with a beginner-friendly MySQL Workbench tutorial series on
-                YouTube covering primary keys, transactions, and safe CRUD queries.
-              </p>
-              <div style={{ marginTop: '0.9rem' }}>
-                <a
-                  href="#youtube"
-                  className="pf-btn-secondary pf-btn-sm"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate('youtube');
-                  }}
-                >
-                  <span>Browse Tutorials &amp; Videos</span>
-                </a>
-              </div>
-            </article>
-          </div>
+          <article className="pf-card pf-bento-card" data-scroll-3d>
+            <div className="pf-kicker">
+              <Database size={14} aria-hidden="true" />
+              SQL &amp; Teaching
+            </div>
+            <h3 className="pf-sub-title">MySQL &amp; PostgreSQL</h3>
+            <p className="pf-sub-copy">
+              Hands-on relational schemas across PostgreSQL, SQLite, and MySQL—plus beginner MySQL
+              Workbench tutorials on YouTube.
+            </p>
+            <a
+              href="#youtube"
+              className="pf-btn-secondary pf-btn-sm"
+              style={{ marginTop: 'auto', alignSelf: 'flex-start' }}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('youtube');
+              }}
+            >
+              <span>Watch Tutorials</span>
+            </a>
+          </article>
         </div>
       </div>
     </section>

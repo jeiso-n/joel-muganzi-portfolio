@@ -209,15 +209,6 @@ export class WorkshopExperience {
     this.hoveredStation = station;
   }
 
-  public setTheme(theme: 'light' | 'dark'): void {
-    const isLight = theme === 'light';
-    const bgHex = isLight ? '#eceee8' : '#0b0e14';
-    this.scene.background = new THREE.Color(bgHex);
-    this.scene.fog = new THREE.FogExp2(bgHex, isLight ? 0.022 : 0.044);
-    this.renderer.toneMappingExposure = isLight ? 1.06 : 1.12;
-    this.world.setTheme(theme);
-  }
-
   public flyToStation(stationId: StationId, customDuration?: number): void {
     const config = STATIONS[stationId];
     this.activeStation = stationId;

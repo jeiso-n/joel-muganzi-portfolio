@@ -23,7 +23,7 @@ function formatDisplayHost(url: string): string {
 
 export function PortfolioContact() {
   const [senderName, setSenderName] = useState('');
-  const [topic, setTopic] = useState('AI-Assisted Software / Product Collaboration');
+  const [topic, setTopic] = useState('Software / Product Collaboration');
   const [message, setMessage] = useState('');
   const [copied, setCopied] = useState(false);
 
@@ -31,14 +31,13 @@ export function PortfolioContact() {
     `Topic: ${topic}`,
     `From: ${senderName.trim() || 'Visitor'}`,
     '',
-    message.trim() ||
-      'Hi Joel, I explored your portfolio and would love to discuss a project or collaboration.',
+    message.trim() || 'Hi Joel, I would love to discuss a project or collaboration.',
   ].join('\n');
 
   const handleComposeSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (PROFILE.links.email) {
-      const subject = encodeURIComponent(`[Portfolio Inquiry] ${topic}`);
+      const subject = encodeURIComponent(`[Portfolio] ${topic}`);
       const body = encodeURIComponent(formattedBrief);
       window.location.href = `mailto:${PROFILE.links.email}?subject=${subject}&body=${body}`;
       return;
@@ -50,7 +49,7 @@ export function PortfolioContact() {
     try {
       await navigator.clipboard.writeText(formattedBrief);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 2600);
+      window.setTimeout(() => setCopied(false), 2400);
     } catch {
       setCopied(false);
     }
@@ -59,13 +58,8 @@ export function PortfolioContact() {
   const socialChannels = [
     { key: 'github', label: 'GitHub', url: PROFILE.links.github, icon: Github },
     { key: 'linkedin', label: 'LinkedIn', url: PROFILE.links.linkedin, icon: Linkedin },
-    { key: 'x', label: 'X (Twitter)', url: PROFILE.links.x, icon: MessageSquare },
-    {
-      key: 'youtube',
-      label: 'YouTube · Tutorials & 3D',
-      url: PROFILE.links.youtube,
-      icon: Youtube,
-    },
+    { key: 'x', label: 'X', url: PROFILE.links.x, icon: MessageSquare },
+    { key: 'youtube', label: 'YouTube', url: PROFILE.links.youtube, icon: Youtube },
     { key: 'tiktok', label: 'TikTok', url: PROFILE.links.tiktok, icon: Globe },
   ].filter((item): item is { key: string; label: string; url: string; icon: typeof Github } =>
     Boolean(item.url),
@@ -77,21 +71,16 @@ export function PortfolioContact() {
       className="pf-section pf-section--tinted"
       aria-labelledby="contact-heading"
     >
-      <div className="pf-container" data-scroll-3d>
+      <div className="pf-container">
         <div className="pf-section-header">
           <div>
             <div className="pf-kicker">
               <span className="pf-kicker-dot" aria-hidden="true" />
-              Contact &amp; Collaboration
+              Contact
             </div>
             <h2 id="contact-heading" className="pf-heading">
-              Let&apos;s Build Something Useful
+              Let&apos;s Build Together
             </h2>
-            <p className="pf-lead">
-              Whether you are collaborating on a practical software product, exploring disciplined
-              AI-assisted engineering workflows, organizing developer community sessions, or
-              connecting over technical content, reach out through any verified channel below.
-            </p>
           </div>
           <span className="pf-status-badge pf-status-badge--live">Open to Collaborate</span>
         </div>
@@ -101,15 +90,15 @@ export function PortfolioContact() {
             {PROFILE.links.email && (
               <a
                 href={`mailto:${PROFILE.links.email}`}
-                className="pf-channel-card pf-channel-card--primary"
+                className="pf-channel-card pf-channel-card--primary pf-channel-card--full"
               >
                 <div>
-                  <span className="pf-channel-label">Direct Email</span>
+                  <span className="pf-channel-label">Email</span>
                   <span className="pf-channel-val">{PROFILE.links.email}</span>
                 </div>
                 <span className="pf-channel-icons" aria-hidden="true">
-                  <Mail size={17} />
-                  <ExternalLink size={14} />
+                  <Mail size={16} />
+                  <ExternalLink size={13} />
                 </span>
               </a>
             )}
@@ -122,69 +111,62 @@ export function PortfolioContact() {
                 rel="noopener noreferrer"
                 className="pf-channel-card"
               >
-                <div>
+                <div style={{ minWidth: 0 }}>
                   <span className="pf-channel-label">{label}</span>
                   <span className="pf-channel-val">{formatDisplayHost(url)}</span>
                 </div>
                 <span className="pf-channel-icons" aria-hidden="true">
-                  <Icon size={17} />
-                  <ExternalLink size={14} />
+                  <Icon size={15} />
                 </span>
               </a>
             ))}
           </div>
 
-          <div className="pf-card">
-            <h3 className="pf-project-title" style={{ fontSize: '1.22rem', marginBottom: '0.35rem' }}>
-              Start a Conversation
-            </h3>
-            <p className="pf-sub-copy" style={{ marginBottom: '1.25rem' }}>
-              Draft a quick collaboration brief to open directly in your email client or copy to
-              your clipboard.
-            </p>
-
+          <div className="pf-card" data-scroll-3d>
             <form className="pf-form" onSubmit={handleComposeSubmit}>
-              <div className="pf-field">
-                <label htmlFor="pf-brief-name">Your Name</label>
-                <input
-                  id="pf-brief-name"
-                  type="text"
-                  className="pf-input"
-                  placeholder="e.g. Sarah Nakato"
-                  value={senderName}
-                  onChange={(e) => setSenderName(e.target.value)}
-                />
+              <div className="pf-form-row">
+                <div className="pf-field">
+                  <label htmlFor="pf-brief-name">Name</label>
+                  <input
+                    id="pf-brief-name"
+                    type="text"
+                    className="pf-input"
+                    placeholder="Your name"
+                    value={senderName}
+                    onChange={(e) => setSenderName(e.target.value)}
+                  />
+                </div>
+
+                <div className="pf-field">
+                  <label htmlFor="pf-brief-topic">Topic</label>
+                  <select
+                    id="pf-brief-topic"
+                    className="pf-select"
+                    value={topic}
+                    onChange={(e) => setTopic(e.target.value)}
+                  >
+                    <option value="Software / Product Collaboration">
+                      Product Collaboration
+                    </option>
+                    <option value="Software Engineering Opportunity">
+                      Engineering Role
+                    </option>
+                    <option value="Developer Community / Speaking">
+                      Community / Speaking
+                    </option>
+                    <option value="YouTube / Technical Education">
+                      YouTube / Content
+                    </option>
+                  </select>
+                </div>
               </div>
 
               <div className="pf-field">
-                <label htmlFor="pf-brief-topic">Conversation Focus</label>
-                <select
-                  id="pf-brief-topic"
-                  className="pf-select"
-                  value={topic}
-                  onChange={(e) => setTopic(e.target.value)}
-                >
-                  <option value="AI-Assisted Software / Product Collaboration">
-                    AI-Assisted Software / Product Collaboration
-                  </option>
-                  <option value="Software Engineering Opportunity">
-                    Software Engineering Opportunity
-                  </option>
-                  <option value="Developer Community / Speaking">
-                    Developer Community / Speaking
-                  </option>
-                  <option value="YouTube / Technical Education">
-                    YouTube / Technical Education
-                  </option>
-                </select>
-              </div>
-
-              <div className="pf-field">
-                <label htmlFor="pf-brief-message">Project or Idea Outline</label>
+                <label htmlFor="pf-brief-message">Message</label>
                 <textarea
                   id="pf-brief-message"
                   className="pf-textarea"
-                  placeholder="Share what you are building or how we can work together..."
+                  placeholder="Briefly share your idea or inquiry..."
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                 />
@@ -192,22 +174,22 @@ export function PortfolioContact() {
 
               <div className="pf-btn-row">
                 {PROFILE.links.email && (
-                  <button type="submit" className="pf-btn-primary">
-                    <Mail size={15} aria-hidden="true" />
-                    <span>Open Email Draft</span>
+                  <button type="submit" className="pf-btn-primary pf-btn-sm">
+                    <Mail size={14} aria-hidden="true" />
+                    <span>Email Draft</span>
                   </button>
                 )}
 
-                <button type="button" className="pf-btn-secondary" onClick={handleCopyBrief}>
+                <button type="button" className="pf-btn-secondary pf-btn-sm" onClick={handleCopyBrief}>
                   {copied ? (
                     <>
-                      <Check size={15} aria-hidden="true" />
-                      <span>Brief Copied</span>
+                      <Check size={14} aria-hidden="true" />
+                      <span>Copied</span>
                     </>
                   ) : (
                     <>
-                      <Copy size={15} aria-hidden="true" />
-                      <span>Copy Brief</span>
+                      <Copy size={14} aria-hidden="true" />
+                      <span>Copy</span>
                     </>
                   )}
                 </button>
