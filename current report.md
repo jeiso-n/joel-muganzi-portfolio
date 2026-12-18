@@ -138,7 +138,8 @@ Centralized in `src/config/publicEnv.ts` reading all 9 `VITE_PUBLIC_*` public br
 13. `e7158a8` — `feat(design): redesign portfolio with light editorial studio default, dark mode toggle, and on-demand 3D workshop` (GitHub Actions run `50056149705` succeeded; live verified).
 14. `6bc28c3` — `feat(3d): add scroll-driven interactive 3D animations and Daylight Light Mode for 3D Workshop` (GitHub Actions run `50071858944` succeeded).
 15. `4a7fc19` — `fix(ux): remove 3D workshop light mode, cut copy bloat by 58%, fix mobile scroll visibility, and add mobile thumb dock` (GitHub Actions run `50260599114` succeeded).
-16. Unified Projects Grid, Fresh VU Navigator Preview & Scroll Fade-In milestone (`feat(projects): unify websites and software grid, refresh VU Navigator preview, drop 3D buttons, and add staggered scroll fade-ins`) — verified with `npm run build` (`5.93s`), `5/5` Playwright E2E passing (`0` console/page errors), visual QA inspection, pushed directly to `origin/main`, and verified live on GitHub Pages.
+16. `c4f08e6` — `feat(projects): unify websites and software grid, refresh VU Navigator preview, drop 3D buttons, and add staggered scroll fade-ins` (GitHub Actions run `50352533989` succeeded).
+17. Link-share metadata polish (`fix(seo): rewrite share preview metadata to concise personal developer positioning`) — updated `index.html` title, description, Open Graph, and Twitter Card metadata so shared links display Joel's direct builder identity instead of a project list; built, verified, and pushed directly to `origin/main`.
 
 ---
 
