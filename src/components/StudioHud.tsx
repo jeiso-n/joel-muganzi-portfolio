@@ -1,13 +1,12 @@
 import {
-  Box,
   Compass,
   Cpu,
   Eye,
   EyeOff,
   FileText,
-  Layers,
   Monitor,
   Radio,
+  RotateCcw,
   Volume2,
   VolumeX,
   Youtube,
@@ -19,13 +18,10 @@ interface StudioHudProps {
   activeStation: StationId;
   soundEnabled: boolean;
   showHotspots: boolean;
-  use3D: boolean;
-  webglAvailable: boolean;
   onSelectStation: (station: StationId) => void;
   onToggleSound: () => void;
   onToggleHotspots: () => void;
-  onToggleRenderMode: () => void;
-  onExit3D?: () => void;
+  onResetCamera: () => void;
 }
 
 const DOCK_ITEMS: { id: StationId; icon: typeof Compass }[] = [
@@ -41,13 +37,10 @@ export function StudioHud({
   activeStation,
   soundEnabled,
   showHotspots,
-  use3D,
-  webglAvailable,
   onSelectStation,
   onToggleSound,
   onToggleHotspots,
-  onToggleRenderMode,
-  onExit3D,
+  onResetCamera,
 }: StudioHudProps) {
   return (
     <>
@@ -70,18 +63,16 @@ export function StudioHud({
         </div>
 
         <div className="hud-controls">
-          {use3D && (
-            <button
-              type="button"
-              className={`hud-icon-btn ${showHotspots ? 'is-active' : ''}`}
-              aria-pressed={showHotspots}
-              onClick={onToggleHotspots}
-              title="Toggle 3D station markers"
-            >
-              {showHotspots ? <Eye size={14} /> : <EyeOff size={14} />}
-              <span>Pins</span>
-            </button>
-          )}
+          <button
+            type="button"
+            className={`hud-icon-btn ${showHotspots ? 'is-active' : ''}`}
+            aria-pressed={showHotspots}
+            onClick={onToggleHotspots}
+            title="Toggle 3D station markers"
+          >
+            {showHotspots ? <Eye size={14} /> : <EyeOff size={14} />}
+            <span>Pins</span>
+          </button>
 
           <button
             type="button"
@@ -91,35 +82,23 @@ export function StudioHud({
             title="Toggle chill ambient studio music and audio feedback"
           >
             {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
-            <span>{soundEnabled ? 'Music On' : 'Music Off'}</span>
+            <span>{soundEnabled ? 'Audio On' : 'Audio Off'}</span>
           </button>
 
-          {webglAvailable && (
-            <button
-              type="button"
-              className="hud-icon-btn"
-              onClick={onToggleRenderMode}
-              title={use3D ? 'Switch to lightweight 2D Studio View' : 'Return to Interactive 3D Workshop'}
-            >
-              {use3D ? <Layers size={14} /> : <Box size={14} />}
-              <span>{use3D ? '2D View' : '3D View'}</span>
-            </button>
-          )}
-
-          {onExit3D && (
-            <button
-              type="button"
-              className="hud-icon-btn is-active"
-              onClick={onExit3D}
-              title="Return to the main Light Editorial Portfolio"
-            >
-              <span>Exit 3D Studio</span>
-            </button>
-          )}
+          <button
+            type="button"
+            className="hud-icon-btn"
+            onClick={onResetCamera}
+            title="Reset 3D camera to studio overview"
+            aria-label="Reset 3D camera"
+          >
+            <RotateCcw size={14} />
+            <span>Reset</span>
+          </button>
         </div>
       </header>
 
-      {use3D && activeStation === 'overview' && (
+      {activeStation === 'overview' && (
         <div className="hud-hint" aria-hidden="true">
           Drag to orbit · Scroll to zoom · Click any station or press 1–5
         </div>

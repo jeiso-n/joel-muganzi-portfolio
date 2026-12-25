@@ -9,6 +9,7 @@ interface WorkshopCanvasProps {
   entered: boolean;
   skipIntroMotion: boolean;
   activeStation: StationId;
+  cameraResetCount?: number;
   monitorContent: MonitorDisplayPayload;
   showHotspots: boolean;
   hoveredStation: Exclude<StationId, 'overview'> | null;
@@ -23,6 +24,7 @@ export default function WorkshopCanvas({
   entered,
   skipIntroMotion,
   activeStation,
+  cameraResetCount = 0,
   monitorContent,
   showHotspots,
   hoveredStation,
@@ -89,7 +91,7 @@ export default function WorkshopCanvas({
     if (entered && experienceRef.current) {
       experienceRef.current.flyToStation(activeStation);
     }
-  }, [activeStation, entered]);
+  }, [activeStation, cameraResetCount, entered]);
 
   useEffect(() => {
     experienceRef.current?.setMonitorContent(monitorContent);

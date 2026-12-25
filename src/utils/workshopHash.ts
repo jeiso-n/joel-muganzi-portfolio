@@ -1,90 +1,39 @@
 import type { StationId, WorkstationCategory } from '../types/workshop';
 
-export type EditorialSectionId =
-  | 'home'
-  | 'projects'
-  | 'about'
-  | 'skills'
-  | 'achievements'
-  | 'youtube'
-  | 'contact';
-
 export interface WorkshopHashTarget {
   station: StationId;
-  editorialSection: EditorialSectionId;
   workstationCategory?: WorkstationCategory;
   focusAchievements?: boolean;
-  open3D?: boolean;
 }
 
 const HASH_ROUTE_MAP: Record<string, WorkshopHashTarget> = {
-  home: { station: 'overview', editorialSection: 'home' },
-  overview: { station: 'overview', editorialSection: 'home' },
-  workstation: {
-    station: 'projects',
-    editorialSection: 'projects',
-    workstationCategory: 'software',
-  },
-  projects: {
-    station: 'projects',
-    editorialSection: 'projects',
-    workstationCategory: 'software',
-  },
-  software: {
-    station: 'projects',
-    editorialSection: 'projects',
-    workstationCategory: 'software',
-  },
-  websites: {
-    station: 'projects',
-    editorialSection: 'projects',
-    workstationCategory: 'websites',
-  },
-  workflows: {
-    station: 'projects',
-    editorialSection: 'projects',
-    workstationCategory: 'workflows',
-  },
-  'in-dev': {
-    station: 'projects',
-    editorialSection: 'projects',
-    workstationCategory: 'in-development',
-  },
-  'in-development': {
-    station: 'projects',
-    editorialSection: 'projects',
-    workstationCategory: 'in-development',
-  },
-  about: { station: 'about', editorialSection: 'about' },
-  notebook: { station: 'about', editorialSection: 'about' },
-  achievements: {
-    station: 'about',
-    editorialSection: 'achievements',
-    focusAchievements: true,
-  },
-  experience: {
-    station: 'about',
-    editorialSection: 'achievements',
-    focusAchievements: true,
-  },
-  badges: {
-    station: 'about',
-    editorialSection: 'achievements',
-    focusAchievements: true,
-  },
-  skills: { station: 'tech', editorialSection: 'skills' },
-  systems: { station: 'tech', editorialSection: 'skills' },
-  tech: { station: 'tech', editorialSection: 'skills' },
-  youtube: { station: 'youtube', editorialSection: 'youtube' },
-  contact: { station: 'contact', editorialSection: 'contact' },
-  comms: { station: 'contact', editorialSection: 'contact' },
-  '3d-workshop': { station: 'overview', editorialSection: 'home', open3D: true },
-  '3d': { station: 'overview', editorialSection: 'home', open3D: true },
+  home: { station: 'overview' },
+  overview: { station: 'overview' },
+  '3d-workshop': { station: 'overview' },
+  '3d': { station: 'overview' },
+  workstation: { station: 'projects', workstationCategory: 'software' },
+  projects: { station: 'projects', workstationCategory: 'software' },
+  software: { station: 'projects', workstationCategory: 'software' },
+  websites: { station: 'projects', workstationCategory: 'websites' },
+  workflows: { station: 'projects', workstationCategory: 'workflows' },
+  'in-dev': { station: 'projects', workstationCategory: 'in-development' },
+  'in-development': { station: 'projects', workstationCategory: 'in-development' },
+  about: { station: 'about' },
+  notebook: { station: 'about' },
+  achievements: { station: 'about', focusAchievements: true },
+  experience: { station: 'about', focusAchievements: true },
+  badges: { station: 'about', focusAchievements: true },
+  skills: { station: 'tech' },
+  systems: { station: 'tech' },
+  tech: { station: 'tech' },
+  youtube: { station: 'youtube' },
+  contact: { station: 'contact' },
+  comms: { station: 'contact' },
 };
 
 /**
- * Parses a URL hash fragment (e.g. `#projects`, `#websites`, `#achievements`, `#3d-workshop`)
- * into a concrete editorial section and/or 3D Workshop station target.
+ * Parses a URL hash fragment (e.g. `#workstation`, `#websites`, `#achievements`)
+ * into a concrete 3D Digital Workshop station target.
  */
 export function parseWorkshopHash(rawHash: string): WorkshopHashTarget | null {
   const normalized = rawHash.replace(/^#\/?/, '').trim().toLowerCase();
@@ -93,7 +42,7 @@ export function parseWorkshopHash(rawHash: string): WorkshopHashTarget | null {
 }
 
 /**
- * Serializes the active workshop station and sub-view into a clean, shareable URL hash.
+ * Serializes the active 3D workshop station and sub-view into a clean, shareable URL hash.
  */
 export function buildWorkshopHash(
   station: StationId,
