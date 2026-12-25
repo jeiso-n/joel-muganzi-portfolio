@@ -135,8 +135,14 @@ export default function WorkshopCanvas({
                 }}
                 aria-label={`Inspect ${station.label}: ${station.objectLabel}`}
               >
-                <span className="hotspot-dot">{station.code}</span>
-                <span>{station.objectLabel}</span>
+                <span className="hotspot-beacon" aria-hidden="true">
+                  <span className="hotspot-ring" />
+                  <span className="hotspot-dot">{station.code}</span>
+                </span>
+                <span className="hotspot-label-wrap">
+                  <span className="hotspot-title">{station.objectLabel}</span>
+                  <span className="hotspot-sub">· {station.label}</span>
+                </span>
               </button>
             );
           })}

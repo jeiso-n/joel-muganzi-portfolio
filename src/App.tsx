@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { OverviewCard } from './components/OverviewCard';
 import { StationDrawer } from './components/StationDrawer';
 import { StudioHud } from './components/StudioHud';
 import WorkshopCanvas from './components/WorkshopCanvas';
@@ -12,7 +13,7 @@ import {
   IN_DEVELOPMENT_PROJECTS,
   WEBSITE_SHOWCASE,
 } from './data/expandedWork';
-import { PROFILE, PROJECTS } from './data/portfolio';
+import { INTERACTIVE_STATION_ORDER, PROFILE, PROJECTS } from './data/portfolio';
 import { YOUTUBE_CHANNEL_URL } from './data/youtube';
 import { SoundEngine } from './experience/soundEngine';
 import { projectToMonitorPayload } from './experience/textures';
@@ -56,6 +57,7 @@ export function App() {
   const [hoveredStation, setHoveredStation] = useState<Exclude<StationId, 'overview'> | null>(null);
   const [showHotspots, setShowHotspots] = useState(true);
   const [soundEnabled, setSoundEnabled] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [cameraResetCount, setCameraResetCount] = useState(0);
 
   const syncUrlHash = useCallback(
@@ -140,6 +142,15 @@ export function App() {
     [syncUrlHash, workstationCategory],
   );
 
+  const handleOpenAchievements = useCallback(() => {
+    soundRef.current?.playSelect();
+    setAboutHashTarget('achievements');
+    setFocusAchievements(true);
+    setActiveStation('about');
+    setHoveredStation(null);
+    syncUrlHash('about', workstationCategory, true);
+  }, [syncUrlHash, workstationCategory]);
+
   const handleSelectCategory = useCallback(
     (category: WorkstationCategory) => {
       soundRef.current?.playSelect();
@@ -192,37 +203,126 @@ export function App() {
     });
   }, []);
 
-  // Keyboard navigation shortcuts across the 3D Workshop
+  const handleToggleShortcuts = useCallback(() => {
+    setShortcutsOpen((v) => !v);
+  }, []);
+
+  const handleCloseShortcuts = useCallback(() => {
+    setShortcutsOpen(false);
+  }, []);
+
+  // Layered keyboard navigation shortcuts across the 3D Workshop
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+
       const target = event.target as HTMLElement | null;
       if (
         target &&
         (target.tagName === 'INPUT' ||
           target.tagName === 'TEXTAREA' ||
-          target.tagName === 'SELECT')
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
       ) {
         return;
       }
 
-      if (event.key === 'Escape' || event.key === '0') {
+      // Let open modal dialogs (such as the developer badge modal) handle Escape and arrow keys
+      if (document.querySelector('.badge-modal')) {
+        return;
+      }
+
+      if (event.key === 'Escape') {
+        if (shortcutsOpen) {
+          setShortcutsOpen(false);
+          return;
+        }
         handleSelectStation('overview');
-      } else if (event.key === '1') {
+        return;
+      }
+
+      if (event.key === '?') {
+        event.preventDefault();
+        setShortcutsOpen((v) => !v);
+        return;
+      }
+
+      if (event.key === '0') {
+        setShortcutsOpen(false);
+        handleSelectStation('overview');
+        return;
+      }
+
+      if (event.key === '1') {
+        setShortcutsOpen(false);
         handleSelectStation('projects');
-      } else if (event.key === '2') {
+        return;
+      }
+
+      if (event.key === '2') {
+        setShortcutsOpen(false);
         handleSelectStation('about');
-      } else if (event.key === '3') {
+        return;
+      }
+
+      if (event.key === '3') {
+        setShortcutsOpen(false);
         handleSelectStation('tech');
-      } else if (event.key === '4') {
+        return;
+      }
+
+      if (event.key === '4') {
+        setShortcutsOpen(false);
         handleSelectStation('youtube');
-      } else if (event.key === '5') {
+        return;
+      }
+
+      if (event.key === '5') {
+        setShortcutsOpen(false);
         handleSelectStation('contact');
+        return;
+      }
+
+      if (
+        (event.key === 'ArrowLeft' || event.key === 'ArrowRight') &&
+        activeStation !== 'overview' &&
+        !shortcutsOpen
+      ) {
+        const currentIndex = INTERACTIVE_STATION_ORDER.indexOf(activeStation);
+        if (currentIndex >= 0) {
+          event.preventDefault();
+          const delta = event.key === 'ArrowRight' ? 1 : -1;
+          const nextStation =
+            INTERACTIVE_STATION_ORDER[
+              (currentIndex + delta + INTERACTIVE_STATION_ORDER.length) %
+                INTERACTIVE_STATION_ORDER.length
+            ];
+          soundRef.current?.playSelect();
+          handleSelectStation(nextStation);
+        }
+        return;
+      }
+
+      if (event.key === 'h' || event.key === 'H') {
+        setShowHotspots((v) => !v);
+        return;
+      }
+
+      if (event.key === 'm' || event.key === 'M') {
+        handleToggleSound();
+        return;
+      }
+
+      if (event.key === 'r' || event.key === 'R') {
+        handleResetCamera();
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleSelectStation]);
+  }, [activeStation, shortcutsOpen, handleSelectStation, handleToggleSound, handleResetCamera]);
 
   return (
     <div className="workshop-shell">
@@ -258,16 +358,33 @@ export function App() {
         activeStation={activeStation}
         soundEnabled={soundEnabled}
         showHotspots={showHotspots}
+        shortcutsOpen={shortcutsOpen}
         onSelectStation={handleSelectStation}
         onToggleSound={handleToggleSound}
         onToggleHotspots={() => setShowHotspots((v) => !v)}
         onResetCamera={handleResetCamera}
+        onToggleShortcuts={handleToggleShortcuts}
+        onCloseShortcuts={handleCloseShortcuts}
       />
+
+      {activeStation === 'overview' && (
+        <OverviewCard
+          onExploreProjects={() => {
+            soundRef.current?.playSelect();
+            handleSelectStation('projects');
+          }}
+          onOpenAchievements={handleOpenAchievements}
+        />
+      )}
 
       {activeStation !== 'overview' && (
         <StationDrawer
           stationId={activeStation}
           shareHash={currentShareHash}
+          onSelectStation={(st) => {
+            soundRef.current?.playSelect();
+            handleSelectStation(st);
+          }}
           onClose={() => handleSelectStation('overview')}
         >
           {activeStation === 'projects' && (
