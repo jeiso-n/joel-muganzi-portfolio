@@ -1,8 +1,8 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
+  ArrowUpRight,
   Check,
   Copy,
-  ExternalLink,
   Github,
   Globe,
   Linkedin,
@@ -21,11 +21,52 @@ function formatDisplayHost(url: string): string {
   }
 }
 
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall through to legacy selection fallback
+  }
+
+  try {
+    const temp = document.createElement('textarea');
+    temp.value = text;
+    temp.setAttribute('readonly', '');
+    temp.style.position = 'fixed';
+    temp.style.opacity = '0';
+    temp.style.pointerEvents = 'none';
+    document.body.appendChild(temp);
+    temp.select();
+    const succeeded = document.execCommand('copy');
+    document.body.removeChild(temp);
+    return succeeded;
+  } catch {
+    return false;
+  }
+}
+
 export function ContactSection() {
   const [senderName, setSenderName] = useState('');
   const [topic, setTopic] = useState('AI-Assisted Software / Product Collaboration');
   const [message, setMessage] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [emailCopied, setEmailCopied] = useState(false);
+  const [briefCopied, setBriefCopied] = useState(false);
+  const emailTimerRef = useRef<number | null>(null);
+  const briefTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (emailTimerRef.current !== null) {
+        window.clearTimeout(emailTimerRef.current);
+      }
+      if (briefTimerRef.current !== null) {
+        window.clearTimeout(briefTimerRef.current);
+      }
+    };
+  }, []);
 
   const formattedBrief = [
     `Topic: ${topic}`,
@@ -47,14 +88,36 @@ export function ContactSection() {
     await handleCopyBrief();
   };
 
-  const handleCopyBrief = async () => {
-    try {
-      await navigator.clipboard.writeText(formattedBrief);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2600);
-    } catch {
-      setCopied(false);
+  const handleCopyEmail = async () => {
+    if (!PROFILE.links.email) return;
+    const copied = await copyTextToClipboard(PROFILE.links.email);
+    if (!copied) return;
+
+    setEmailCopied(true);
+    if (emailTimerRef.current !== null) {
+      window.clearTimeout(emailTimerRef.current);
     }
+    emailTimerRef.current = window.setTimeout(() => {
+      setEmailCopied(false);
+      emailTimerRef.current = null;
+    }, 2200);
+  };
+
+  const handleCopyBrief = async () => {
+    const copied = await copyTextToClipboard(formattedBrief);
+    if (!copied) {
+      setBriefCopied(false);
+      return;
+    }
+
+    setBriefCopied(true);
+    if (briefTimerRef.current !== null) {
+      window.clearTimeout(briefTimerRef.current);
+    }
+    briefTimerRef.current = window.setTimeout(() => {
+      setBriefCopied(false);
+      briefTimerRef.current = null;
+    }, 2600);
   };
 
   const socialChannels = [
@@ -78,7 +141,7 @@ export function ContactSection() {
     },
     {
       key: 'youtube',
-      label: 'YouTube · MySQL & Tech Tutorials',
+      label: 'YouTube',
       url: PROFILE.links.youtube,
       icon: Youtube,
     },
@@ -94,6 +157,14 @@ export function ContactSection() {
 
   return (
     <>
+      <span className="sr-only" role="status" aria-live="polite">
+        {emailCopied
+          ? 'Email address copied to clipboard.'
+          : briefCopied
+            ? 'Collaboration brief copied to clipboard.'
+            : ''}
+      </span>
+
       <div className="dossier-card">
         <div className="dossier-heading">
           <h3>Let&apos;s Build Something Useful</h3>
@@ -108,40 +179,80 @@ export function ContactSection() {
 
       <div className="channel-list" aria-label="Verified contact and social links">
         {PROFILE.links.email && (
-          <a href={`mailto:${PROFILE.links.email}`} className="channel-card">
-            <div>
-              <span className="channel-label">Direct Email</span>
-              <span className="channel-value">{PROFILE.links.email}</span>
-            </div>
-            <span className="channel-icon">
-              <Mail size={16} />
-              <ExternalLink size={13} />
-            </span>
-          </a>
+          <div className="channel-hero-email">
+            <a
+              href={`mailto:${PROFILE.links.email}`}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.78rem',
+                minWidth: 0,
+                flex: '1 1 auto',
+              }}
+            >
+              <span className="channel-icon-badge" aria-hidden="true">
+                <Mail size={16} />
+              </span>
+              <div style={{ minWidth: 0 }}>
+                <span className="channel-label">Direct Email</span>
+                <span className="channel-value" title={PROFILE.links.email}>
+                  {PROFILE.links.email}
+                </span>
+              </div>
+            </a>
+
+            <button
+              type="button"
+              className={`channel-copy-btn ${emailCopied ? 'is-copied' : ''}`}
+              onClick={() => void handleCopyEmail()}
+              aria-label="Copy email address"
+            >
+              {emailCopied ? (
+                <>
+                  <Check size={13} aria-hidden="true" />
+                  <span>Copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy size={13} aria-hidden="true" />
+                  <span>Copy</span>
+                </>
+              )}
+            </button>
+          </div>
         )}
 
-        {socialChannels.map(({ key, label, url, icon: Icon }) => (
-          <a
-            key={key}
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="channel-card"
-          >
-            <div>
-              <span className="channel-label">{label}</span>
-              <span className="channel-value">{formatDisplayHost(url)}</span>
-            </div>
-            <span className="channel-icon">
-              <Icon size={16} />
-              <ExternalLink size={13} />
-            </span>
-          </a>
-        ))}
+        {socialChannels.length > 0 && (
+          <div className="channel-grid">
+            {socialChannels.map(({ key, label, url, icon: Icon }) => {
+              const displayHost = formatDisplayHost(url);
+              return (
+                <a
+                  key={key}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="channel-card"
+                >
+                  <span className="channel-icon-badge" aria-hidden="true">
+                    <Icon size={16} />
+                  </span>
+                  <div style={{ flex: '1 1 auto', minWidth: 0 }}>
+                    <span className="channel-label">{label}</span>
+                    <span className="channel-value" title={displayHost}>
+                      {displayHost}
+                    </span>
+                  </div>
+                  <ArrowUpRight size={15} className="channel-icon" aria-hidden="true" />
+                </a>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       <div className="dossier-card">
-        <h4 className="dossier-section-label">Collaboration Brief Composer</h4>
+        <h3 className="dossier-section-label">Collaboration Brief Composer</h3>
         <form className="brief-form" onSubmit={handleComposeSubmit}>
           <div className="field-group">
             <label htmlFor="brief-name">Your Name</label>
@@ -192,20 +303,24 @@ export function ContactSection() {
           <div className="link-row">
             {PROFILE.links.email && (
               <button type="submit" className="btn-primary">
-                <Mail size={15} />
+                <Mail size={15} aria-hidden="true" />
                 <span>Open Email Draft</span>
               </button>
             )}
 
-            <button type="button" className="btn-secondary" onClick={handleCopyBrief}>
-              {copied ? (
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => void handleCopyBrief()}
+            >
+              {briefCopied ? (
                 <>
-                  <Check size={14} />
+                  <Check size={14} aria-hidden="true" />
                   <span>Brief Copied</span>
                 </>
               ) : (
                 <>
-                  <Copy size={14} />
+                  <Copy size={14} aria-hidden="true" />
                   <span>Copy Brief</span>
                 </>
               )}

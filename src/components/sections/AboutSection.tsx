@@ -14,16 +14,22 @@ export function AboutSection({
 }: AboutSectionProps) {
   const { youtubeEducation, creativeBackground } = PROFILE;
 
+  const getScrollBehavior = (): ScrollBehavior =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto'
+      : 'smooth';
+
   useEffect(() => {
     if (!focusAchievements) return;
     const el = document.getElementById('achievements-wall');
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el?.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' });
     onConsumedAchievementsFocus?.();
   }, [focusAchievements, onConsumedAchievementsFocus]);
 
   const scrollToAchievements = () => {
     document.getElementById('achievements-wall')?.scrollIntoView({
-      behavior: 'smooth',
+      behavior: getScrollBehavior(),
       block: 'start',
     });
   };
@@ -35,20 +41,18 @@ export function AboutSection({
           <div>
             <h3>{PROFILE.fullName}</h3>
             <p className="meta-note">
-              <MapPin size={12} style={{ verticalAlign: '-2px', marginRight: 4 }} />
+              <MapPin size={12} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 4 }} />
               {PROFILE.location} · {PROFILE.handle}
             </p>
           </div>
           <span className="status-badge status-badge--mvp">AI-Assisted Builder</span>
         </div>
 
-        <p className="dossier-text" style={{ color: 'var(--ink-primary)', fontWeight: 500 }}>
-          {PROFILE.philosophy}
-        </p>
+        <blockquote className="philosophy-quote">{PROFILE.philosophy}</blockquote>
 
         <div className="link-row">
           <button type="button" className="btn-secondary" onClick={scrollToAchievements}>
-            <Award size={14} />
+            <Award size={14} aria-hidden="true" />
             <span>Jump to Achievements &amp; Badges (11)</span>
           </button>
         </div>
@@ -66,12 +70,12 @@ export function AboutSection({
       {/* Education & Independent Cybersecurity Learning */}
       <div className="dossier-card">
         <h4 className="dossier-section-label">
-          <GraduationCap size={13} style={{ verticalAlign: '-2px', marginRight: 6 }} />
+          <GraduationCap size={13} aria-hidden="true" />
           Education &amp; Cybersecurity Learning Journey
         </h4>
-        <div className="stack-list">
+        <div className="timeline-list">
           {PROFILE.educationAndSecurity.map((item) => (
-            <div key={item.title}>
+            <div key={item.title} className="timeline-item">
               <div className="subcard-title">{item.title}</div>
               <p className="dossier-text">{item.detail}</p>
             </div>
@@ -82,7 +86,7 @@ export function AboutSection({
       {/* Creative Technology — Blender & 3D Animation */}
       <div className="dossier-card">
         <h4 className="dossier-section-label">
-          <Box size={13} style={{ verticalAlign: '-2px', marginRight: 6 }} />
+          <Box size={13} aria-hidden="true" />
           {creativeBackground.title}
         </h4>
         <p className="dossier-text">{creativeBackground.summary}</p>
@@ -98,7 +102,7 @@ export function AboutSection({
         <div className="dossier-heading">
           <div>
             <h4 className="dossier-section-label" style={{ marginBottom: '0.2rem' }}>
-              <Youtube size={13} style={{ verticalAlign: '-2px', marginRight: 6 }} />
+              <Youtube size={13} aria-hidden="true" />
               {youtubeEducation.sectionTitle}
             </h4>
             <div className="subcard-title">{youtubeEducation.seriesTitle}</div>
@@ -143,9 +147,9 @@ export function AboutSection({
               rel="noopener noreferrer"
               className="btn-primary"
             >
-              <Youtube size={15} />
+              <Youtube size={15} aria-hidden="true" />
               <span>Visit YouTube Channel</span>
-              <ExternalLink size={13} />
+              <ExternalLink size={13} aria-hidden="true" />
             </a>
           </div>
         )}
@@ -154,12 +158,12 @@ export function AboutSection({
       {/* Guiding Principles */}
       <div className="dossier-card">
         <h4 className="dossier-section-label">
-          <Compass size={12} style={{ verticalAlign: '-2px', marginRight: 6 }} />
+          <Compass size={12} aria-hidden="true" />
           Engineering Principles
         </h4>
-        <div className="stack-list">
+        <div className="principles-bento">
           {PROFILE.principles.map((item) => (
-            <div key={item.title}>
+            <div key={item.title} className="principle-tile">
               <div className="subcard-title">{item.title}</div>
               <p className="dossier-text">{item.detail}</p>
             </div>

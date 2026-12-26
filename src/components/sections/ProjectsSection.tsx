@@ -50,6 +50,22 @@ function getStatusClass(status: ProjectStatus): string {
   return 'status-badge status-badge--concept';
 }
 
+function MonitorSyncCaption() {
+  return (
+    <span
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '0.38rem',
+        color: 'var(--accent-sage)',
+      }}
+    >
+      <span className="preview-sync-dot" aria-hidden="true" />
+      Synced to 3D Workstation Monitor
+    </span>
+  );
+}
+
 export function ProjectsSection({
   activeCategory,
   onSelectCategory,
@@ -117,6 +133,9 @@ export function ProjectsSection({
                     <span>{project.status}</span>
                   </span>
                   <span className="project-tab-name">{project.name}</span>
+                  {isPrimary && (
+                    <span className="project-tab-tagline">{project.tagline}</span>
+                  )}
                 </button>
               );
             })}
@@ -125,7 +144,7 @@ export function ProjectsSection({
           <article className="dossier-card" aria-label={`${activeProject.name} project details`}>
             {activeProject.featuredBadge && (
               <div className="featured-banner">
-                <Star size={13} />
+                <Star size={13} aria-hidden="true" />
                 <span>{activeProject.featuredBadge}</span>
               </div>
             )}
@@ -149,7 +168,7 @@ export function ProjectsSection({
                 />
                 <figcaption className="project-preview-caption">
                   <span>{activeProject.previewCaption ?? 'Verified Application Preview'}</span>
-                  <span>Synced to 3D Workstation Monitor</span>
+                  <MonitorSyncCaption />
                 </figcaption>
               </figure>
             )}
@@ -162,9 +181,9 @@ export function ProjectsSection({
                   rel="noopener noreferrer"
                   className="btn-primary"
                 >
-                  <Globe size={15} />
+                  <Globe size={15} aria-hidden="true" />
                   <span>Explore Live Project</span>
-                  <ExternalLink size={13} />
+                  <ExternalLink size={13} aria-hidden="true" />
                 </a>
 
                 {activeProject.repository.url && (
@@ -174,9 +193,9 @@ export function ProjectsSection({
                     rel="noopener noreferrer"
                     className="btn-secondary"
                   >
-                    <GitBranch size={14} />
+                    <GitBranch size={14} aria-hidden="true" />
                     <span>View Source Code</span>
-                    <ExternalLink size={12} />
+                    <ExternalLink size={12} aria-hidden="true" />
                   </a>
                 )}
               </div>
@@ -226,41 +245,61 @@ export function ProjectsSection({
 
             <div>
               <h4 className="dossier-section-label">Repository &amp; Availability</h4>
-              <div className="link-row">
-                {activeProject.liveDemoUrl && (
-                  <a
-                    href={activeProject.liveDemoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-primary"
-                  >
-                    <Globe size={14} />
-                    <span>Explore Live Project</span>
-                    <ExternalLink size={13} />
-                  </a>
-                )}
+              <div className="repo-meta-box">
+                <div className="repo-meta-row">
+                  {activeProject.repository.url && activeProject.liveDemoUrl ? (
+                    <a
+                      href={activeProject.repository.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.42rem',
+                        color: 'var(--ink-primary)',
+                      }}
+                    >
+                      <GitBranch size={13} aria-hidden="true" />
+                      <span>{activeProject.repository.label}</span>
+                      <ExternalLink size={11} aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.42rem',
+                        color: 'var(--ink-primary)',
+                      }}
+                    >
+                      {activeProject.repository.url ? (
+                        <GitBranch size={13} aria-hidden="true" />
+                      ) : (
+                        <Lock size={13} aria-hidden="true" />
+                      )}
+                      <span>{activeProject.repository.label}</span>
+                    </span>
+                  )}
+                  <span className="tag-pill">{activeProject.repository.visibility}</span>
+                </div>
 
-                {activeProject.repository.url ? (
-                  <a
-                    href={activeProject.repository.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-secondary"
-                  >
-                    <GitBranch size={14} />
-                    <span>View Source Code</span>
-                    <ExternalLink size={12} />
-                  </a>
-                ) : (
-                  <span className="btn-secondary" style={{ opacity: 0.76, cursor: 'default' }}>
-                    <Lock size={14} />
-                    <span>{activeProject.repository.label}</span>
-                  </span>
+                <p className="meta-note">{activeProject.liveDemoNote}</p>
+
+                {!activeProject.liveDemoUrl && activeProject.repository.url && (
+                  <div className="link-row">
+                    <a
+                      href={activeProject.repository.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-secondary btn-compact"
+                    >
+                      <GitBranch size={14} aria-hidden="true" />
+                      <span>View Source Code</span>
+                      <ExternalLink size={12} aria-hidden="true" />
+                    </a>
+                  </div>
                 )}
               </div>
-              <p className="meta-note" style={{ marginTop: '0.55rem' }}>
-                {activeProject.liveDemoNote}
-              </p>
             </div>
           </article>
         </>
@@ -271,8 +310,8 @@ export function ProjectsSection({
         <>
           <div className="dossier-card">
             <h4 className="dossier-section-label">
-              <Globe size={12} style={{ verticalAlign: '-2px', marginRight: 6 }} />
-              Websites &amp; Digital Experiences
+              <Globe size={12} aria-hidden="true" />
+              <span>Websites &amp; Digital Experiences</span>
             </h4>
             <p className="dossier-text">
               Selected live websites I have worked on across Ugandan residential design, Kampala
@@ -323,7 +362,7 @@ export function ProjectsSection({
               />
               <figcaption className="project-preview-caption">
                 <span>Live Website Preview</span>
-                <span>Synced to 3D Workstation Monitor</span>
+                <MonitorSyncCaption />
               </figcaption>
             </figure>
 
@@ -345,9 +384,9 @@ export function ProjectsSection({
                 rel="noopener noreferrer"
                 className="btn-primary"
               >
-                <Globe size={15} />
+                <Globe size={15} aria-hidden="true" />
                 <span>Visit Website</span>
-                <ExternalLink size={13} />
+                <ExternalLink size={13} aria-hidden="true" />
               </a>
 
               {activeWebsite.repositoryUrl && (
@@ -357,9 +396,9 @@ export function ProjectsSection({
                   rel="noopener noreferrer"
                   className="btn-secondary"
                 >
-                  <GitBranch size={14} />
+                  <GitBranch size={14} aria-hidden="true" />
                   <span>View Source Code</span>
-                  <ExternalLink size={12} />
+                  <ExternalLink size={12} aria-hidden="true" />
                 </a>
               )}
             </div>
@@ -373,7 +412,7 @@ export function ProjectsSection({
           {CREATIVE_WORKFLOWS.map((workflow) => (
             <article key={workflow.id} className="dossier-card" aria-label={workflow.name}>
               <div className="featured-banner">
-                <Workflow size={13} />
+                <Workflow size={13} aria-hidden="true" />
                 <span>{workflow.badge}</span>
               </div>
 
@@ -394,20 +433,18 @@ export function ProjectsSection({
                   />
                   <figcaption className="project-preview-caption">
                     <span>{workflow.previewCaption ?? 'Workflow Render Preview'}</span>
-                    <span>Synced to 3D Workstation Monitor</span>
+                    <MonitorSyncCaption />
                   </figcaption>
                 </figure>
               )}
 
               <p className="dossier-text">{workflow.summary}</p>
-              <p className="meta-note" style={{ color: 'var(--ink-primary)' }}>
-                {workflow.clarification}
-              </p>
+              <div className="workflow-clarification">{workflow.clarification}</div>
 
               <div>
                 <h4 className="dossier-section-label">
-                  <Layers size={12} style={{ verticalAlign: '-2px', marginRight: 6 }} />
-                  Production Pipeline Stages
+                  <Layers size={12} aria-hidden="true" />
+                  <span>Production Pipeline Stages</span>
                 </h4>
                 <ol className="workflow-pipeline">
                   {workflow.stages.map((stage) => (
@@ -424,14 +461,14 @@ export function ProjectsSection({
 
               <div>
                 <h4 className="dossier-section-label">Verified Progress &amp; Experimental Status</h4>
-                <ul className="dossier-list">
-                  {workflow.verifiedProgress.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-                <p className="meta-note" style={{ marginTop: '0.5rem' }}>
-                  {workflow.experimentalNote}
-                </p>
+                <div className="stack-list">
+                  <ul className="dossier-list">
+                    {workflow.verifiedProgress.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                  <p className="meta-note">{workflow.experimentalNote}</p>
+                </div>
               </div>
 
               <div>
@@ -452,9 +489,9 @@ export function ProjectsSection({
                   rel="noopener noreferrer"
                   className="btn-primary"
                 >
-                  <GitBranch size={15} />
+                  <GitBranch size={15} aria-hidden="true" />
                   <span>View Workflow Repository</span>
-                  <ExternalLink size={13} />
+                  <ExternalLink size={13} aria-hidden="true" />
                 </a>
               </div>
             </article>
@@ -467,8 +504,8 @@ export function ProjectsSection({
         <>
           <div className="dossier-card">
             <h4 className="dossier-section-label">
-              <Hammer size={12} style={{ verticalAlign: '-2px', marginRight: 6 }} />
-              In The Workshop · Currently In Development
+              <Hammer size={12} aria-hidden="true" />
+              <span>In The Workshop · Currently In Development</span>
             </h4>
             <p className="dossier-text">
               Active software builds currently progressing through early engineering milestones.
@@ -520,9 +557,9 @@ export function ProjectsSection({
                   rel="noopener noreferrer"
                   className="btn-primary"
                 >
-                  <GitBranch size={15} />
+                  <GitBranch size={15} aria-hidden="true" />
                   <span>View GitHub Repository</span>
-                  <ExternalLink size={13} />
+                  <ExternalLink size={13} aria-hidden="true" />
                 </a>
               </div>
             </article>

@@ -28,7 +28,7 @@ export function YouTubeSection() {
       >
         {isFeatured && video.featuredNote && (
           <div className="yt-featured-pill">
-            <Sparkles size={12} />
+            <Sparkles size={12} aria-hidden="true" />
             <span>{video.featuredNote}</span>
           </div>
         )}
@@ -62,7 +62,7 @@ export function YouTubeSection() {
                     onClick={() => setPlayingId(null)}
                     aria-label={`Close embedded player for ${video.title}`}
                   >
-                    <X size={13} />
+                    <X size={13} aria-hidden="true" />
                     <span>Close</span>
                   </button>
                 </div>
@@ -83,7 +83,7 @@ export function YouTubeSection() {
               />
               <span className="yt-play-overlay" aria-hidden="true">
                 <span className="yt-play-disc">
-                  <Play size={18} fill="currentColor" />
+                  <Play size={18} fill="currentColor" style={{ marginLeft: 2 }} />
                 </span>
                 <span className="yt-play-label">Click to Load Player</span>
               </span>
@@ -95,7 +95,10 @@ export function YouTubeSection() {
           <div className="yt-card-topline">
             <span className="yt-category-tag">{video.category}</span>
             {video.originalTitle && (
-              <span className="yt-original-title" title={`Original YouTube title: ${video.originalTitle}`}>
+              <span
+                className="yt-original-title"
+                title={`Original YouTube title: ${video.originalTitle}`}
+              >
                 YT: {video.originalTitle}
               </span>
             )}
@@ -111,9 +114,9 @@ export function YouTubeSection() {
               rel="noopener noreferrer"
               className={isFeatured ? 'btn-primary' : 'btn-secondary'}
             >
-              <Youtube size={14} />
+              <Youtube size={14} aria-hidden="true" />
               <span>Watch on YouTube</span>
-              <ExternalLink size={12} />
+              <ExternalLink size={12} aria-hidden="true" />
             </a>
 
             {!isPlaying && (
@@ -122,7 +125,7 @@ export function YouTubeSection() {
                 className="btn-secondary"
                 onClick={() => setPlayingId(video.id)}
               >
-                <Play size={13} />
+                <Play size={13} aria-hidden="true" />
                 <span>Play Here</span>
               </button>
             )}
@@ -137,10 +140,10 @@ export function YouTubeSection() {
       <div className="dossier-card">
         <div className="dossier-heading">
           <div>
-            <h4 className="dossier-section-label" style={{ marginBottom: '0.2rem' }}>
-              <Film size={13} style={{ verticalAlign: '-2px', marginRight: 6 }} />
-              Workshop Media Station
-            </h4>
+            <p className="dossier-section-label" style={{ marginBottom: '0.2rem' }}>
+              <Film size={13} aria-hidden="true" />
+              <span>Workshop Media Station</span>
+            </p>
             <h3>YouTube &amp; Technical Storytelling</h3>
           </div>
           <span className="yt-live-sign-badge">WALL SIGN ACTIVE</span>
@@ -162,33 +165,42 @@ export function YouTubeSection() {
               rel="noopener noreferrer"
               className="btn-primary"
             >
-              <Youtube size={15} />
+              <Youtube size={15} aria-hidden="true" />
               <span>Visit YouTube Channel (@jeison_muganzi)</span>
-              <ExternalLink size={13} />
+              <ExternalLink size={13} aria-hidden="true" />
             </a>
           </div>
         )}
 
         <div className="filter-bar" role="tablist" aria-label="Filter YouTube videos by category">
-          {YOUTUBE_CATEGORIES.map((category) => (
-            <button
-              key={category}
-              type="button"
-              role="tab"
-              aria-selected={selectedCategory === category}
-              className={`filter-pill ${selectedCategory === category ? 'is-active' : ''}`}
-              onClick={() => {
-                setSelectedCategory(category);
-                setPlayingId(null);
-              }}
-            >
-              {category}
-            </button>
-          ))}
+          {YOUTUBE_CATEGORIES.map((category) => {
+            const isSelected = selectedCategory === category;
+            return (
+              <button
+                key={category}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                className={`filter-pill yt-filter-pill ${isSelected ? 'is-active' : ''}`}
+                onClick={() => {
+                  setSelectedCategory(category);
+                  setPlayingId(null);
+                }}
+              >
+                {category}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="yt-showcase-list">{visibleVideos.map(renderVideoCard)}</div>
+      <div
+        className="yt-showcase-list"
+        role="tabpanel"
+        aria-label={`${selectedCategory} YouTube videos`}
+      >
+        {visibleVideos.map(renderVideoCard)}
+      </div>
     </>
   );
 }

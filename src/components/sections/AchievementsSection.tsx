@@ -33,10 +33,14 @@ export function AchievementsSection() {
         event.stopPropagation();
         setActiveBadgeId(null);
       } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        event.stopPropagation();
         setActiveBadgeId(
           DEVELOPER_BADGES[(activeIndex + 1) % DEVELOPER_BADGES.length].id,
         );
       } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        event.stopPropagation();
         setActiveBadgeId(
           DEVELOPER_BADGES[
             (activeIndex - 1 + DEVELOPER_BADGES.length) % DEVELOPER_BADGES.length
@@ -64,7 +68,7 @@ export function AchievementsSection() {
       <div className="dossier-heading">
         <div>
           <h4 className="dossier-section-label" style={{ marginBottom: '0.2rem' }}>
-            <Award size={13} style={{ verticalAlign: '-2px', marginRight: 6 }} />
+            <Award size={13} aria-hidden="true" />
             Learning. Building. Connecting.
           </h4>
           <h3 id="achievements-heading">Achievements &amp; Developer Communities</h3>
@@ -88,9 +92,9 @@ export function AchievementsSection() {
           rel="noopener noreferrer"
           className="btn-primary"
         >
-          <Award size={14} />
+          <Award size={14} aria-hidden="true" />
           <span>View Google Developer Profile</span>
-          <ExternalLink size={13} />
+          <ExternalLink size={13} aria-hidden="true" />
         </a>
       </div>
 
@@ -186,7 +190,7 @@ export function AchievementsSection() {
               onClick={(event) => event.stopPropagation()}
             >
               <div className="badge-modal-topbar">
-                <span className="drawer-kicker" style={{ marginBottom: 0 }}>
+                <span className="drawer-kicker">
                   {activeBadge.category} · #{String(activeBadge.order).padStart(2, '0')} of{' '}
                   {DEVELOPER_BADGES.length}
                 </span>
@@ -196,7 +200,7 @@ export function AchievementsSection() {
                   onClick={() => setActiveBadgeId(null)}
                   aria-label="Close badge detail view"
                 >
-                  <X size={13} />
+                  <X size={13} aria-hidden="true" />
                   <span>Close</span>
                 </button>
               </div>
@@ -239,7 +243,7 @@ export function AchievementsSection() {
                     onClick={() => stepBadge(-1)}
                     aria-label="Previous badge"
                   >
-                    <ChevronLeft size={14} />
+                    <ChevronLeft size={14} aria-hidden="true" />
                     <span>Prev</span>
                   </button>
                   <button
@@ -249,7 +253,7 @@ export function AchievementsSection() {
                     aria-label="Next badge"
                   >
                     <span>Next</span>
-                    <ChevronRight size={14} />
+                    <ChevronRight size={14} aria-hidden="true" />
                   </button>
                 </div>
 
@@ -261,9 +265,13 @@ export function AchievementsSection() {
                     className="btn-primary"
                   >
                     <span>View Google Developer Profile</span>
-                    <ExternalLink size={13} />
+                    <ExternalLink size={13} aria-hidden="true" />
                   </a>
                 )}
+
+                <span className="badge-modal-kbd-hint" aria-hidden="true">
+                  ← / → Navigate · Esc Close
+                </span>
               </div>
             </div>
           </div>,

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { AI_ENGINEERING_PILLARS, PROJECTS, TECHNOLOGIES } from '../../data/portfolio';
 import type { ProjectKey, TechCategory } from '../../types/workshop';
 
@@ -41,9 +41,9 @@ export function TechSection({ onOpenProject }: TechSectionProps) {
       <div className="dossier-card">
         <div className="dossier-heading">
           <div>
-            <h4 className="dossier-section-label" style={{ marginBottom: '0.2rem' }}>
-              <ShieldCheck size={13} style={{ verticalAlign: '-2px', marginRight: 6 }} />
-              AI-Powered Engineering
+            <h4 className="dossier-section-label">
+              <ShieldCheck size={13} aria-hidden="true" />
+              <span>AI-Powered Engineering</span>
             </h4>
             <h3>Building With AI. Engineering With Discipline.</h3>
           </div>
@@ -63,9 +63,11 @@ export function TechSection({ onOpenProject }: TechSectionProps) {
             return (
               <button
                 key={pillar.id}
+                id={`pillar-tab-${pillar.id}`}
                 type="button"
                 role="tab"
                 aria-selected={isSelected}
+                aria-controls="pillar-detail-panel"
                 className={`pillar-chip ${isSelected ? 'is-selected' : ''}`}
                 onClick={() => setSelectedPillarId(pillar.id)}
               >
@@ -76,7 +78,12 @@ export function TechSection({ onOpenProject }: TechSectionProps) {
           })}
         </div>
 
-        <div className="pillar-detail-box" role="tabpanel" aria-label={activePillar.title}>
+        <div
+          id="pillar-detail-panel"
+          className="pillar-detail-box"
+          role="tabpanel"
+          aria-labelledby={`pillar-tab-${activePillar.id}`}
+        >
           <div className="subcard-title">
             {activePillar.code} · {activePillar.title}
           </div>
@@ -105,6 +112,7 @@ export function TechSection({ onOpenProject }: TechSectionProps) {
               type="button"
               role="tab"
               aria-selected={category === cat}
+              aria-controls="tech-stack-panel"
               className={`filter-pill ${category === cat ? 'is-active' : ''}`}
               onClick={() => setCategory(cat)}
             >
@@ -114,7 +122,12 @@ export function TechSection({ onOpenProject }: TechSectionProps) {
         </div>
       </div>
 
-      <div className="tech-grid">
+      <div
+        id="tech-stack-panel"
+        className="tech-grid"
+        role="tabpanel"
+        aria-label={`${category} technologies`}
+      >
         {visibleTech.map((tech) => (
           <div key={tech.id} className="tech-card">
             <div className="tech-card-head">
@@ -132,7 +145,8 @@ export function TechSection({ onOpenProject }: TechSectionProps) {
                     onClick={() => onOpenProject(projectId)}
                     title={`Inspect ${PROJECT_NAME_MAP[projectId]} on the workstation`}
                   >
-                    {PROJECT_NAME_MAP[projectId]}
+                    <span>{PROJECT_NAME_MAP[projectId]}</span>
+                    <ArrowUpRight size={11} aria-hidden="true" />
                   </button>
                 ))
               ) : (
