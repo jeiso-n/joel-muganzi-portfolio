@@ -629,11 +629,11 @@ code {
 
 .overview-card {
   position: fixed;
-  left: 1.5rem;
-  bottom: 5.5rem;
-  width: min(370px, calc(100vw - 3rem));
+  left: 1.35rem;
+  bottom: 5.25rem;
+  width: min(344px, calc(100vw - 2.7rem));
   z-index: var(--z-overview);
-  padding: 1.2rem 1.3rem 1.05rem;
+  padding: 1.05rem 1.18rem 0.92rem;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-hairline);
   background: linear-gradient(
@@ -672,15 +672,16 @@ code {
 .overview-status-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.26rem 0.7rem;
+  gap: 0.4rem;
+  padding: 0.24rem 0.62rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--accent-sage-border);
   background: var(--accent-sage-soft);
   font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-size: 0.6rem;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
   color: var(--accent-sage);
 }
 
@@ -3278,18 +3279,17 @@ a.channel-card:hover,
   }
 
   .dock-item.is-active {
-    flex: 2.1 1 0;
+    flex: 0 0 auto;
     flex-direction: row;
     gap: 6px;
-    padding: 0 0.72rem;
+    padding: 0 0.78rem;
   }
 
   .dock-item.is-active .dock-label,
   .dock-item.is-active > span:not(.dock-code) {
     display: inline;
     font-size: 0.72rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 

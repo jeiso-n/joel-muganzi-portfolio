@@ -328,9 +328,14 @@ export class WorkshopExperience {
 
     // Pull camera back slightly on narrower viewports so the full station fits comfortably
     if (isPortrait) {
-      const offset = pos.clone().sub(target).multiplyScalar(1.26);
+      const pullFactor = stationId === 'overview' ? 1.42 : 1.26;
+      const offset = pos.clone().sub(target).multiplyScalar(pullFactor);
       pos.copy(target).add(offset);
-    } else if (stationId !== 'overview') {
+    } else if (stationId === 'overview') {
+      // Gently offset overview framing so the 3D studio balances beside the bottom-left welcome card
+      target.x -= 0.42;
+      target.z += 0.22;
+    } else {
       // Shift look target slightly right on desktop so the focused 3D object frames neatly left of the editorial drawer
       target.x += 0.52;
     }

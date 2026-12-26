@@ -78,8 +78,8 @@ export function StationDrawer({
       <div className="drawer-header">
         <div className="drawer-meta-row">
           <div className="drawer-progress">
-            <span className="drawer-kicker">
-              Station {station.code} / 0{totalStations} · {station.objectLabel}
+            <span className="drawer-kicker" style={{ whiteSpace: 'nowrap' }}>
+              Station {station.code} / 0{totalStations}
             </span>
             <span className="drawer-pips" aria-hidden="true">
               {INTERACTIVE_STATION_ORDER.map((id) => (

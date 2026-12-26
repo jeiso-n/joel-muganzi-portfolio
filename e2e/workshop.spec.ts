@@ -6,7 +6,7 @@ import {
 } from '../src/config/publicEnv';
 import { buildWorkshopHash, parseWorkshopHash } from '../src/utils/workshopHash';
 
-test.describe('Public environment, URL validation & hash routing', () => {
+test.describe('Public environment, URL validation & 3D hash routing', () => {
   test('validates external URLs, emails, and env fallbacks safely', () => {
     expect(validateExternalUrl('https://github.com/jeiso-n')).toBe('https://github.com/jeiso-n');
     expect(validateExternalUrl('tiktok.com/@jeiso_n')).toBe('https://tiktok.com/@jeiso_n');
@@ -36,44 +36,48 @@ test.describe('Public environment, URL validation & hash routing', () => {
     expect(customEnv.xUrl).toBeNull();
   });
 
-  test('parses and builds shareable portfolio URL hashes reliably', () => {
+  test('parses and builds shareable 3D workshop URL hashes reliably', () => {
     expect(parseWorkshopHash('#workstation')).toEqual({
       station: 'projects',
-      editorialSection: 'projects',
       workstationCategory: 'software',
     });
     expect(parseWorkshopHash('#websites')).toEqual({
       station: 'projects',
-      editorialSection: 'projects',
       workstationCategory: 'websites',
     });
     expect(parseWorkshopHash('#workflows')).toEqual({
       station: 'projects',
-      editorialSection: 'projects',
       workstationCategory: 'workflows',
     });
     expect(parseWorkshopHash('#in-dev')).toEqual({
       station: 'projects',
-      editorialSection: 'projects',
       workstationCategory: 'in-development',
     });
     expect(parseWorkshopHash('#achievements')).toEqual({
       station: 'about',
-      editorialSection: 'achievements',
       focusAchievements: true,
     });
     expect(parseWorkshopHash('#3d-workshop')).toEqual({
       station: 'overview',
-      editorialSection: 'home',
-      open3D: true,
+    });
+    expect(parseWorkshopHash('#systems')).toEqual({
+      station: 'tech',
+    });
+    expect(parseWorkshopHash('#youtube')).toEqual({
+      station: 'youtube',
+    });
+    expect(parseWorkshopHash('#contact')).toEqual({
+      station: 'contact',
     });
     expect(parseWorkshopHash('#unknown-section')).toBeNull();
+    expect(parseWorkshopHash('')).toBeNull();
 
     expect(buildWorkshopHash('overview')).toBe('');
     expect(buildWorkshopHash('projects', 'software')).toBe('#workstation');
     expect(buildWorkshopHash('projects', 'websites')).toBe('#websites');
     expect(buildWorkshopHash('projects', 'workflows')).toBe('#workflows');
     expect(buildWorkshopHash('projects', 'in-development')).toBe('#in-dev');
+    expect(buildWorkshopHash('about')).toBe('#about');
     expect(buildWorkshopHash('about', 'software', true)).toBe('#achievements');
     expect(buildWorkshopHash('tech')).toBe('#systems');
     expect(buildWorkshopHash('youtube')).toBe('#youtube');
@@ -81,10 +85,12 @@ test.describe('Public environment, URL validation & hash routing', () => {
   });
 });
 
-test.describe('Joel Muganzi — Light Editorial Portfolio & Optional 3D Studio', () => {
-  test('renders light mode by default, verifies all content, dark-mode toggle, optional 3D Studio & zero console errors', async ({
+test.describe('Joel Muganzi — 3D-Direct Digital Workshop E2E', () => {
+  test('renders 3D-direct studio on desktop (1440x900), traverses all 5 stations & verifies zero console/page errors', async ({
     page,
   }) => {
+    // Full 1440x900 WebGL + postprocessing scene under SwiftShader CPU rendering needs extra headroom across 18+ real user interactions
+    test.setTimeout(240_000);
     const consoleErrors: string[] = [];
     const pageErrors: string[] = [];
 
@@ -100,38 +106,89 @@ test.describe('Joel Muganzi — Light Editorial Portfolio & Optional 3D Studio',
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
 
-    // 1. Verify Light Mode is default (#F8F9F6 background, #20221D primary text)
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    const bgColor = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bgColor).toBe('rgb(248, 249, 246)');
+    // 1. 3D canvas renders immediately with zero 2D editorial page or blocking intro overlay
+    const canvas = page.locator('.workshop-canvas-host canvas');
+    await expect(canvas).toBeVisible();
+    const canvasBox = await canvas.boundingBox();
+    expect(canvasBox?.width ?? 0).toBeGreaterThanOrEqual(1200);
+    expect(canvasBox?.height ?? 0).toBeGreaterThanOrEqual(700);
 
-    // 2. Verify minimal sticky navbar & hero
-    const primaryNav = page.getByRole('navigation', { name: 'Primary navigation' });
-    await expect(primaryNav).toBeVisible();
-    await expect(primaryNav.getByRole('link', { name: 'Projects' })).toBeVisible();
-    await expect(primaryNav.getByRole('link', { name: 'About' })).toBeVisible();
-    await expect(primaryNav.getByRole('link', { name: 'Skills' })).toBeVisible();
-    await expect(primaryNav.getByRole('link', { name: 'Achievements' })).toBeVisible();
-    await expect(primaryNav.getByRole('link', { name: 'Contact' })).toBeVisible();
+    await expect(page.locator('#hero-heading')).toHaveCount(0);
+    await expect(page.locator('.intro-overlay')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /2D View/i })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Exit 3D Studio/i })).toHaveCount(0);
 
-    await expect(page.locator('#hero-heading')).toBeVisible();
-    await expect(page.locator('.pf-hero-3d-stage canvas')).toBeVisible();
-    // Scroll / CAD / Orbital buttons removed from Drag & Scroll 3D card
-    await expect(page.locator('.pf-formation-bar')).toHaveCount(0);
-    await expect
-      .poll(() =>
-        page.locator('.pf-hero-strip-thumb').evaluate((el: HTMLImageElement) => el.naturalWidth),
-      )
-      .toBeGreaterThan(200);
+    // 2. Top brand pill, unified top-right utility pill, OverviewCard, 5 hotspots, 6-item dock
+    const brandPill = page.locator('.hud-brand-btn');
+    await expect(brandPill).toBeVisible();
+    await expect(brandPill).toContainText('Joel Muganzi');
 
-    // 3. Unified Projects section (Websites first -> Victoria University Navigator -> non-screenshot projects last)
-    const projectCards = page.locator('#projects .pf-projects-grid > article');
-    await expect(projectCards).toHaveCount(8);
-    const projectHeadings = await projectCards.locator('h3').allInnerTexts();
-    expect(projectHeadings).toEqual([
-      'Enjo Constructions',
-      'Vee Creations',
-      'T&T Junior School',
+    const utilityPill = page.getByRole('toolbar', { name: 'Studio controls' });
+    await expect(utilityPill).toBeVisible();
+    const pinsBtn = utilityPill.getByRole('button', { name: /Pins/i });
+    const audioBtn = utilityPill.getByRole('button', { name: /Audio/i });
+    const resetBtn = utilityPill.getByRole('button', { name: /Reset 3D camera/i });
+    const shortcutsBtn = utilityPill.getByRole('button', { name: 'Keyboard shortcuts' });
+    await expect(pinsBtn).toBeVisible();
+    await expect(audioBtn).toBeVisible();
+    await expect(resetBtn).toBeVisible();
+    await expect(shortcutsBtn).toBeVisible();
+
+    const overviewCard = page.locator('.overview-card');
+    await expect(overviewCard).toBeVisible();
+    await expect(
+      overviewCard.getByRole('button', { name: /Explore Workstation/i }),
+    ).toBeVisible();
+    await expect(overviewCard.getByRole('button', { name: /About & 11 Badges/i })).toBeVisible();
+
+    await expect(page.locator('.hotspot-pin')).toHaveCount(5);
+    await expect(page.locator('.hud-dock .dock-item')).toHaveCount(6);
+
+    // 3. Minimize & expand OverviewCard
+    await overviewCard.getByRole('button', { name: 'Minimize welcome card' }).click();
+    await expect(overviewCard).toHaveCount(0);
+    const expandPill = page.locator('.overview-pill-toggle');
+    await expect(expandPill).toBeVisible();
+    await expandPill.click();
+    await expect(overviewCard).toBeVisible();
+
+    // 4. Keyboard Shortcuts popover opens & closes via Escape
+    await shortcutsBtn.click();
+    const shortcutsDialog = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+    await expect(shortcutsDialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(shortcutsDialog).toHaveCount(0);
+    await expect(overviewCard).toBeVisible();
+
+    // 5. Toggle Studio Audio on & back off
+    await expect(audioBtn).toHaveAttribute('aria-pressed', 'false');
+    await audioBtn.click();
+    await expect(audioBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(audioBtn.locator('.audio-bars')).toBeVisible();
+    await audioBtn.click();
+    await expect(audioBtn).toHaveAttribute('aria-pressed', 'false');
+    await expect(audioBtn.locator('.audio-bars')).toHaveCount(0);
+
+    // 6. Station 01 — Workstation (Software, Websites, Workflows, In Dev)
+    await overviewCard.getByRole('button', { name: /Explore Workstation/i }).click();
+    const projectsDrawer = page.locator('.station-drawer[data-station="projects"]');
+    await expect(projectsDrawer).toBeVisible();
+
+    const categoryBar = projectsDrawer.getByRole('tablist', {
+      name: 'Workstation portfolio categories',
+    });
+    const categoryTabs = categoryBar.getByRole('tab');
+    await expect(categoryTabs).toHaveCount(4);
+    await expect(categoryTabs.nth(0)).toContainText('Software');
+    await expect(categoryTabs.nth(1)).toContainText('Websites');
+    await expect(categoryTabs.nth(2)).toContainText('Workflows');
+    await expect(categoryTabs.nth(3)).toContainText('In Dev');
+
+    // Exact 5-project priority order
+    const projectTabNames = await projectsDrawer
+      .locator('[role="tablist"][aria-label="Select a software project"] .project-tab-name')
+      .allInnerTexts();
+    expect(projectTabNames).toEqual([
       'Victoria University Navigator',
       'CodeSound Sync',
       'TAP Report',
@@ -139,231 +196,316 @@ test.describe('Joel Muganzi — Light Editorial Portfolio & Optional 3D Studio',
       'Musomi Manager',
     ]);
 
-    // First 4 projects (3 Websites + Victoria University Navigator) have crisp decoded screenshots
-    for (let i = 0; i < 4; i += 1) {
-      await projectCards.nth(i).scrollIntoViewIfNeeded();
+    // Victoria University Navigator has ONLY ONE Explore Live Project CTA & decoded WebP preview
+    const liveProjectLinks = projectsDrawer.getByRole('link', { name: /Explore Live Project/i });
+    await expect(liveProjectLinks).toHaveCount(1);
+    await expect(liveProjectLinks.first()).toHaveAttribute(
+      'href',
+      'https://jeiso-n.github.io/victoria-university-navigator/',
+    );
+    await expect
+      .poll(() =>
+        projectsDrawer
+          .locator('.project-preview-img')
+          .first()
+          .evaluate((el: HTMLImageElement) =>
+            el.complete && el.getAttribute('src')?.includes('vu-navigator-3d.webp')
+              ? el.naturalWidth
+              : 0,
+          ),
+      )
+      .toBeGreaterThan(200);
+
+    // Websites tab — all 3 websites decode crisp WebP previews
+    await categoryBar.getByRole('tab', { name: /Websites/i }).click();
+    const websiteTabs = projectsDrawer.locator(
+      '[role="tablist"][aria-label="Select a website showcase"] [role="tab"]',
+    );
+    await expect(websiteTabs).toHaveCount(3);
+    const expectedWebsites = [
+      { name: 'Enjo Constructions', file: 'enjo-constructions.webp' },
+      { name: 'Vee Creations', file: 'vee-creations.webp' },
+      { name: 'T&T Junior School', file: 'tt-junior-school.webp' },
+    ];
+    for (let i = 0; i < expectedWebsites.length; i += 1) {
+      if (i > 0) {
+        await websiteTabs.nth(i).click();
+      }
+      await expect(
+        projectsDrawer.getByRole('heading', { name: expectedWebsites[i].name, exact: true }),
+      ).toBeVisible();
       await expect
         .poll(() =>
-          projectCards.nth(i).locator('img').evaluate((el: HTMLImageElement) => el.naturalWidth),
+          projectsDrawer
+            .locator('.project-preview-img')
+            .first()
+            .evaluate(
+              (el: HTMLImageElement, file) =>
+                el.complete && el.getAttribute('src')?.includes(file) ? el.naturalWidth : 0,
+              expectedWebsites[i].file,
+            ),
         )
         .toBeGreaterThan(200);
     }
 
-    // Last 4 projects (CodeSound Sync, TAP Report, Nexus, Musomi Manager) have zero screenshots
-    for (let i = 4; i < 8; i += 1) {
-      await expect(projectCards.nth(i).locator('img')).toHaveCount(0);
-    }
-
-    // Victoria University Navigator retains PRIMARY FEATURE PROJECT + Live Demo + Source Code + expandable details
-    await expect(projectCards.nth(3)).toContainText('PRIMARY FEATURE PROJECT');
+    // Workflows tab — BlenderAIStudio with decoded WebP preview
+    await categoryBar.getByRole('tab', { name: /Workflows/i }).click();
     await expect(
-      projectCards.nth(3).getByRole('link', { name: /Live Demo/i }),
-    ).toHaveAttribute('href', 'https://jeiso-n.github.io/victoria-university-navigator/');
-    await expect(
-      projectCards.nth(3).getByRole('link', { name: /Source Code/i }),
-    ).toHaveAttribute('href', 'https://github.com/jeiso-n/victoria-university-navigator');
-    await projectCards.nth(3).getByRole('button', { name: /Read architecture/i }).click();
-    await expect(projectCards.nth(3).locator('.pf-details-panel')).toBeVisible();
-
-    // 3b. Workflows tab (BlenderAIStudio) & In Dev tab (Surgeventa)
-    const projectTabs = page.locator(
-      '[role="tablist"][aria-label="Filter projects by work category"] [role="tab"]',
-    );
-    await expect(projectTabs).toHaveCount(3);
-
-    await projectTabs.nth(1).click();
-    await expect(page.getByRole('heading', { name: 'BlenderAIStudio' })).toBeVisible();
-    await expect(page.getByText(/NOT A STANDALONE APP/i)).toBeVisible();
+      projectsDrawer.getByRole('heading', { name: 'BlenderAIStudio', exact: true }),
+    ).toBeVisible();
     await expect
       .poll(() =>
-        page.locator('#projects img').first().evaluate((el: HTMLImageElement) => el.naturalWidth),
+        projectsDrawer
+          .locator('.project-preview-img')
+          .first()
+          .evaluate((el: HTMLImageElement) =>
+            el.complete && el.getAttribute('src')?.includes('blender-ai-studio.webp')
+              ? el.naturalWidth
+              : 0,
+          ),
       )
       .toBeGreaterThan(200);
 
-    await projectTabs.nth(2).click();
-    await expect(page.getByRole('heading', { name: 'Surgeventa' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /GitHub Repo/i })).toHaveAttribute(
-      'href',
-      'https://github.com/jeiso-n/surgeventa',
-    );
-
-    // Switch back to unified Projects tab
-    await projectTabs.nth(0).click();
-
-    // 4. About section — Victoria University, Cybersecurity learning, Blender 3D, SQL
+    // In Dev tab — Surgeventa repository link
+    await categoryBar.getByRole('tab', { name: /In Dev/i }).click();
     await expect(
-      page.getByRole('heading', { name: 'Victoria University', exact: true }),
+      projectsDrawer.getByRole('heading', { name: 'Surgeventa', exact: true }),
     ).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Security-Conscious Habits' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Spatial Storytelling' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'MySQL & PostgreSQL' })).toBeVisible();
-
-    // 5. Skills & AI-Powered Engineering — interactive pillar switch & compact skill chips
     await expect(
-      page.getByRole('heading', { name: /Building With AI\. Engineering With Discipline\./i }),
-    ).toBeVisible();
-    await page.getByRole('tab', { name: /Cybersecurity Fundamentals/i }).click();
-    await expect(page.getByText(/Input and URL validation/i)).toBeVisible();
-    await expect(page.locator('#skills .pf-skill-cat-card')).toHaveCount(4);
-    await page.locator('#skills').getByRole('button', { name: 'Three.js & WebGL' }).click();
-    await expect(page.locator('.pf-skill-inspector')).toContainText('Victoria University Navigator');
+      projectsDrawer.getByRole('link', { name: /View GitHub Repository/i }),
+    ).toHaveAttribute('href', 'https://github.com/jeiso-n/surgeventa');
 
-    // 6. Achievements & Developer Communities — all 11 badges decoded + accessible modal
-    const badgeCards = page.locator('#achievements-wall .pf-badge-card');
+    // 7. Station 02 — Field Notebook via Drawer Next button
+    await projectsDrawer.getByRole('button', { name: 'Next station' }).click();
+    const aboutDrawer = page.locator('.station-drawer[data-station="about"]');
+    await expect(aboutDrawer).toBeVisible();
+    await expect(aboutDrawer.locator('#station-drawer-title')).toHaveText('Field Notebook');
+
+    await expect(aboutDrawer).toContainText('Victoria University');
+    await expect(aboutDrawer).toContainText('Independent Cybersecurity Fundamentals Learning');
+    await expect(aboutDrawer).toContainText('Blender');
+
+    // All 11 genuine badges decoded
+    const badgeCards = aboutDrawer.locator('#achievements-wall .badge-card');
     await expect(badgeCards).toHaveCount(11);
-    const badgeImgs = page.locator('#achievements-wall .pf-badge-img');
+    const badgeImages = aboutDrawer.locator('#achievements-wall .badge-art-img');
     for (let i = 0; i < 11; i += 1) {
-      await badgeImgs.nth(i).scrollIntoViewIfNeeded();
+      await badgeImages.nth(i).evaluate((el) => el.scrollIntoView({ block: 'center' }));
       await expect
-        .poll(() => badgeImgs.nth(i).evaluate((el: HTMLImageElement) => el.naturalWidth))
+        .poll(() =>
+          badgeImages
+            .nth(i)
+            .evaluate((el: HTMLImageElement) => (el.complete ? el.naturalWidth : 0)),
+        )
         .toBeGreaterThan(100);
     }
 
-    await expect(
-      page.getByRole('button', {
-        name: /Inspect badge: Microsoft Pro Badge — GitHub Copilot Proficiency/i,
-      }),
-    ).toContainText('Microsoft / GitHub');
-    await expect(
-      page.getByRole('button', { name: /Inspect badge: Gemini Agent Ready/i }),
-    ).toContainText('Earned date not visible');
-
-    await page
-      .getByRole('button', {
-        name: /Inspect badge: Microsoft Pro Badge — GitHub Copilot Proficiency/i,
-      })
-      .click();
-    const modal = page.getByRole('dialog');
-    await expect(modal).toBeVisible();
-    await modal.getByRole('button', { name: /Next badge/i }).click();
-    await expect(modal).toContainText('Joined the Google Developer Program');
+    // Badge detail modal: open -> Next badge -> Escape closes modal WITHOUT closing drawer
+    const copilotBadgeBtn = aboutDrawer.getByRole('button', {
+      name: /Inspect badge: Microsoft Pro Badge — GitHub Copilot Proficiency/i,
+    });
+    await copilotBadgeBtn.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await copilotBadgeBtn.click();
+    const badgeModal = page.getByRole('dialog');
+    await expect(badgeModal).toBeVisible();
+    await expect(badgeModal).toContainText('Microsoft Pro Badge — GitHub Copilot Proficiency');
+    await badgeModal.getByRole('button', { name: 'Next badge' }).click();
+    await expect(badgeModal).toContainText('Joined the Google Developer Program');
     await page.keyboard.press('Escape');
-    await expect(modal).toHaveCount(0);
+    await expect(page.locator('.badge-modal')).toHaveCount(0);
+    await expect(aboutDrawer).toBeVisible();
 
-    // 7. YouTube & Learning Lab — zero autoplay, click-to-play embed
+    // 8. Station 03 — Systems Wall via keyboard `3`
+    await page.keyboard.press('3');
+    const techDrawer = page.locator('.station-drawer[data-station="tech"]');
+    await expect(techDrawer).toBeVisible();
+    await expect(techDrawer.locator('#station-drawer-title')).toHaveText('Systems Wall');
+
+    await techDrawer.getByRole('tab', { name: /Cybersecurity Fundamentals/i }).click();
+    await expect(techDrawer.locator('#pillar-detail-panel')).toContainText(
+      /Input and URL validation/i,
+    );
+
+    // Click Three.js & WebGL -> Victoria University Navigator chip jumps back to Workstation
+    const threeJsCard = techDrawer.locator('.tech-card', { hasText: 'Three.js & WebGL' });
+    await threeJsCard.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await threeJsCard.getByRole('button', { name: /Victoria University Navigator/i }).click();
+    await expect(projectsDrawer).toBeVisible();
     await expect(
-      page.getByRole('heading', { name: /Blender 3D Animation — Four Months Behind One Minute/i }),
+      projectsDrawer.getByRole('heading', { name: 'Victoria University Navigator', exact: true }),
     ).toBeVisible();
-    await expect(page.locator('#youtube iframe.pf-yt-iframe')).toHaveCount(0);
-    await page.locator('#youtube').getByRole('button', { name: /Play Here/i }).first().click();
-    await expect(page.locator('#youtube iframe.pf-yt-iframe')).toHaveAttribute(
+
+    // 9. Station 04 — YouTube Wall via keyboard `4`
+    await page.keyboard.press('4');
+    const youtubeDrawer = page.locator('.station-drawer[data-station="youtube"]');
+    await expect(youtubeDrawer).toBeVisible();
+    await expect(youtubeDrawer.locator('#station-drawer-title')).toHaveText('YouTube Wall');
+
+    await expect(
+      youtubeDrawer.getByRole('heading', {
+        name: /Blender 3D Animation — Four Months Behind One Minute/i,
+      }),
+    ).toBeVisible();
+    await expect(youtubeDrawer.locator('iframe.yt-embed-iframe')).toHaveCount(0);
+
+    await youtubeDrawer.getByRole('button', { name: /Play Here/i }).first().click();
+    await expect(youtubeDrawer.locator('iframe.yt-embed-iframe')).toHaveAttribute(
       'src',
       'https://www.youtube-nocookie.com/embed/o4-yHdBj5II?rel=0',
     );
-    await page.getByRole('button', { name: /Close embedded player/i }).click();
-    await expect(page.locator('#youtube iframe.pf-yt-iframe')).toHaveCount(0);
+    await youtubeDrawer.getByRole('button', { name: /Close embedded player/i }).click();
+    await expect(youtubeDrawer.locator('iframe.yt-embed-iframe')).toHaveCount(0);
 
-    // 8. Contact section — all 6 verified channels
-    const contactSection = page.locator('#contact');
-    await expect(
-      contactSection.getByRole('link', { name: /jeisonmuganzi255@gmail\.com/i }),
-    ).toHaveAttribute('href', 'mailto:jeisonmuganzi255@gmail.com');
-    await expect(contactSection.getByRole('link', { name: /github\.com\/jeiso-n/i })).toHaveAttribute(
-      'href',
-      'https://github.com/jeiso-n',
-    );
-    await expect(
-      contactSection.getByRole('link', { name: /linkedin\.com\/in\/joel-muganzi-baa824451/i }),
-    ).toHaveAttribute('href', 'https://linkedin.com/in/joel-muganzi-baa824451');
-    await expect(
-      contactSection.getByRole('link', { name: /x\.com\/jeison_muganzi/i }),
-    ).toHaveAttribute('href', 'https://x.com/jeison_muganzi');
-    await expect(
-      contactSection.getByRole('link', { name: /youtube\.com\/@jeison_muganzi/i }),
-    ).toHaveAttribute('href', 'https://www.youtube.com/@jeison_muganzi');
-    await expect(
-      contactSection.getByRole('link', { name: /tiktok\.com\/@jeiso_n/i }),
-    ).toHaveAttribute('href', 'https://www.tiktok.com/@jeiso_n');
+    // 10. Station 05 — Comms Console via keyboard `5`
+    await page.keyboard.press('5');
+    const contactDrawer = page.locator('.station-drawer[data-station="contact"]');
+    await expect(contactDrawer).toBeVisible();
+    await expect(contactDrawer.locator('#station-drawer-title')).toHaveText('Comms Console');
 
-    // 9. Optional Dark Mode toggle works across the app and toggles back to light
-    const themeToggle = page.getByRole('button', { name: /Switch to dark mode/i });
-    await themeToggle.click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    const darkBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(darkBg).toBe('rgb(19, 21, 18)');
-    await page.getByRole('button', { name: /Switch to light mode/i }).click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    // Direct email hero link + Copy email address button
+    await expect(
+      contactDrawer.locator('.channel-hero-email a[href="mailto:jeisonmuganzi255@gmail.com"]'),
+    ).toBeVisible();
+    await expect(
+      contactDrawer.getByRole('button', { name: 'Copy email address' }),
+    ).toBeVisible();
 
-    // Desktop floating Back-to-Top button appears when scrolled down
-    await page.evaluate(() => window.scrollTo(0, 900));
-    await expect(page.getByRole('button', { name: 'Scroll back to top' })).toBeVisible();
-    await page.getByRole('button', { name: 'Scroll back to top' }).click();
+    // All 5 social channel links
+    await expect(contactDrawer.locator('a[href="https://github.com/jeiso-n"]')).toBeVisible();
+    await expect(contactDrawer.locator('a[href="https://x.com/jeison_muganzi"]')).toBeVisible();
+    await expect(
+      contactDrawer.locator('a[href="https://linkedin.com/in/joel-muganzi-baa824451"]'),
+    ).toBeVisible();
+    await expect(
+      contactDrawer.locator('a[href="https://www.youtube.com/@jeison_muganzi"]'),
+    ).toBeVisible();
+    await expect(
+      contactDrawer.locator('a[href="https://www.tiktok.com/@jeiso_n"]'),
+    ).toBeVisible();
 
-    // 10. Optional Interactive 3D Studio stays strictly in high-contrast Dark Mode (no broken 3D Light Mode)
-    await primaryNav.getByRole('button', { name: /3D Studio/i }).click();
-    await expect(page.locator('.workshop-canvas-host canvas')).toBeVisible();
-    await expect(page.getByRole('button', { name: /Switch 3D studio to light mode/i })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: /Switch 3D studio to dark mode/i })).toHaveCount(0);
-    await page.getByRole('button', { name: /Exit 3D Studio/i }).click();
-    await expect(page.locator('#hero-heading')).toBeVisible();
+    // Collaboration Brief Composer
+    await expect(
+      contactDrawer.getByRole('heading', { name: 'Collaboration Brief Composer' }),
+    ).toBeVisible();
+    await expect(contactDrawer.locator('#brief-name')).toBeVisible();
+    await expect(contactDrawer.locator('#brief-topic')).toBeVisible();
+    await expect(contactDrawer.locator('#brief-message')).toBeVisible();
+    await expect(contactDrawer.getByRole('button', { name: /Open Email Draft/i })).toBeVisible();
+    await expect(contactDrawer.getByRole('button', { name: /Copy Brief/i })).toBeVisible();
+
+    // 11. Pressing Escape returns cleanly to studio overview
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.station-drawer')).toHaveCount(0);
+    await expect(overviewCard).toBeVisible();
 
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
   });
 
-  test('works cleanly at mobile (390px) and tablet (768px) widths with no horizontal overflow', async ({
+  test('works cleanly at mobile (390x844) and tablet (768x1024) widths with zero overflow or errors', async ({
     page,
   }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (err) => errors.push(err.message));
+    test.setTimeout(120_000);
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
 
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text());
+      }
+    });
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message);
+    });
+
+    // Mobile (390x844)
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
 
-    await expect(page.locator('#hero-heading')).toBeVisible();
-    const mobile3DCanvas = page.locator('.pf-hero-3d-stage canvas');
-    await expect(mobile3DCanvas).toBeVisible();
-    const mobileCanvasBox = await mobile3DCanvas.boundingBox();
-    expect(mobileCanvasBox?.width ?? 0).toBeGreaterThan(240);
-    expect(mobileCanvasBox?.height ?? 0).toBeGreaterThan(180);
+    const canvas = page.locator('.workshop-canvas-host canvas');
+    await expect(canvas).toBeVisible();
+    const mobileCanvasBox = await canvas.boundingBox();
+    expect(mobileCanvasBox?.width ?? 0).toBeGreaterThanOrEqual(350);
+    expect(mobileCanvasBox?.height ?? 0).toBeGreaterThanOrEqual(750);
 
-    const mobileOverflow = await page.evaluate(
+    const hasMobileOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
     );
-    expect(mobileOverflow).toBe(false);
+    expect(hasMobileOverflow).toBe(false);
 
-    // Mobile bottom thumb-dock is visible and jumps straight to Projects; Projects card fades in cleanly to opacity 1
-    const mobileDock = page.getByRole('navigation', { name: 'Quick mobile navigation' });
-    await expect(mobileDock).toBeVisible();
-    await mobileDock.getByRole('button', { name: 'Projects' }).click();
-    await expect
-      .poll(() =>
-        page
-          .locator('#projects .pf-project-card')
-          .first()
-          .evaluate((el) => parseFloat(getComputedStyle(el).opacity)),
-      )
-      .toBeGreaterThanOrEqual(0.95);
+    // OverviewCard starts collapsed on mobile so the 3D room is unobstructed
+    const expandPill = page.locator('.overview-pill-toggle');
+    await expect(expandPill).toBeVisible();
+    await expect(page.locator('.overview-card')).toHaveCount(0);
 
-    // Mobile bottom thumb-dock jumps straight to Badges and Top cleanly
-    await mobileDock.getByRole('button', { name: 'Badges' }).click();
-    await expect(page.locator('#achievements-wall .pf-badge-card').first()).toBeVisible();
-    await mobileDock.getByRole('button', { name: 'Top' }).click();
+    // Tapping collapsed pill expands OverviewCard
+    await expandPill.click();
+    await expect(page.locator('.overview-card')).toBeVisible();
 
-    // Mobile hamburger drawer opens & navigates
-    await page.getByRole('button', { name: /Open navigation menu/i }).click();
-    await expect(page.locator('.pf-mobile-drawer.is-open')).toBeVisible();
-    await page.locator('.pf-mobile-drawer').getByRole('link', { name: 'Projects' }).click();
-    await expect(page.locator('.pf-mobile-drawer.is-open')).toHaveCount(0);
+    // Mobile dock fits strictly within viewport width with zero overflow
+    const dock = page.locator('.hud-dock');
+    await expect(dock).toBeVisible();
+    const dockBox = await dock.boundingBox();
+    expect(dockBox?.x ?? -1).toBeGreaterThanOrEqual(0);
+    expect((dockBox?.x ?? 0) + (dockBox?.width ?? 0)).toBeLessThanOrEqual(391);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
 
-    // Tablet viewport check
+    // Opening Workstation drawer on mobile
+    await dock.getByRole('button', { name: 'Workstation' }).click();
+    await expect(page.locator('.station-drawer[data-station="projects"]')).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+
+    // Opening Field Notebook drawer on mobile
+    await dock.getByRole('button', { name: 'Field Notebook' }).click();
+    await expect(page.locator('.station-drawer[data-station="about"]')).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+
+    // Tablet (768x1024)
     await page.setViewportSize({ width: 768, height: 1024 });
-    const tabletOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth,
-    );
-    expect(tabletOverflow).toBe(false);
+    await page.goto('/');
+    await expect(canvas).toBeVisible();
+    const tabletCanvasBox = await canvas.boundingBox();
+    expect(tabletCanvasBox?.width ?? 0).toBeGreaterThanOrEqual(700);
+    expect(tabletCanvasBox?.height ?? 0).toBeGreaterThanOrEqual(900);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
 
-    expect(errors).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
   });
 
-  test('supports direct URL hash deep-linking and Open Graph metadata', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (err) => errors.push(err.message));
+  test('supports direct URL hash deep-linking and verifies Open Graph metadata', async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text());
+      }
+    });
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message);
+    });
 
     await page.setViewportSize({ width: 1280, height: 800 });
 
+    // /#workflows -> Workstation open on BlenderAIStudio + OG & theme metadata
     await page.goto('/#workflows');
-    await expect(page.getByRole('heading', { name: 'BlenderAIStudio' })).toBeVisible();
+    const projectsDrawer = page.locator('.station-drawer[data-station="projects"]');
+    await expect(projectsDrawer).toBeVisible();
+    await expect(
+      projectsDrawer.getByRole('heading', { name: 'BlenderAIStudio', exact: true }),
+    ).toBeVisible();
+
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       'content',
       'https://jeiso-n.github.io/joel-muganzi-portfolio/og-preview.jpg',
@@ -372,13 +514,35 @@ test.describe('Joel Muganzi — Light Editorial Portfolio & Optional 3D Studio',
       'content',
       'summary_large_image',
     );
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0B0D12');
 
+    // /#websites -> Workstation open on Enjo Constructions
     await page.goto('/#websites');
-    await expect(page.getByRole('heading', { name: 'Enjo Constructions' })).toBeVisible();
+    await expect(projectsDrawer).toBeVisible();
+    await expect(
+      projectsDrawer.getByRole('heading', { name: 'Enjo Constructions', exact: true }),
+    ).toBeVisible();
 
+    // /#achievements -> Field Notebook open with all 11 badges visible
     await page.goto('/#achievements');
-    await expect(page.locator('#achievements-wall .pf-badge-card')).toHaveCount(11);
+    const aboutDrawer = page.locator('.station-drawer[data-station="about"]');
+    await expect(aboutDrawer).toBeVisible();
+    await expect(aboutDrawer.locator('#achievements-wall .badge-card')).toHaveCount(11);
+    await expect(aboutDrawer.locator('#achievements-wall .badge-card').first()).toBeVisible();
 
-    expect(errors).toEqual([]);
+    // /#youtube -> YouTube Wall drawer open
+    await page.goto('/#youtube');
+    const youtubeDrawer = page.locator('.station-drawer[data-station="youtube"]');
+    await expect(youtubeDrawer).toBeVisible();
+    await expect(youtubeDrawer.locator('#station-drawer-title')).toHaveText('YouTube Wall');
+
+    // /#contact -> Comms Console drawer open
+    await page.goto('/#contact');
+    const contactDrawer = page.locator('.station-drawer[data-station="contact"]');
+    await expect(contactDrawer).toBeVisible();
+    await expect(contactDrawer.locator('#station-drawer-title')).toHaveText('Comms Console');
+
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
   });
 });

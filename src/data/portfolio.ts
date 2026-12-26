@@ -674,7 +674,7 @@ export const STATIONS: Record<StationId, StationConfig> = {
     shortcut: '5',
     cameraPosition: [0.12, 2.18, 3.65],
     cameraTarget: [2.52, 1.34, 1.18],
-    hotspotAnchor: [2.55, 2.1, 1.15],
+    hotspotAnchor: [2.68, 1.66, 1.24],
   },
 };
 
