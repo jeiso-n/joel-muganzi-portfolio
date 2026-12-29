@@ -1,6 +1,6 @@
 # Joel Muganzi — 3D Digital Workshop Portfolio (`current report.md`)
 
-- **Date:** 2026-12-26
+- **Date:** 2026-12-29
 - **Repository:** `D:\Projects\joel-muganzi-portfolio` (`main`)
 - **Remote:** `https://github.com/jeiso-n/joel-muganzi-portfolio.git`
 - **Live Site (GitHub Pages):** `https://jeiso-n.github.io/joel-muganzi-portfolio/`
@@ -84,19 +84,20 @@
 
 ---
 
-## 5. Recent Commits Pushed Directly to GitHub (`origin/main` — 6-Commit Redesign Series)
+## 5. Recent Commits Pushed Directly to GitHub (`origin/main`)
 
 1. `053df68` — `refactor(app): remove 2D portfolio and launch directly into 3D workshop`
 2. `de2317f` — `feat(3d): upgrade workshop lighting, IBL reflections, shaders, and post-processing`
 3. `5202d86` — `feat(3d): sculpt architectural studio geometry, lighting pools, and badge gallery`
 4. `907ea0a` — `feat(design): craft luxury dark-atelier design system and spatial studio HUD`
 5. `12379d2` — `feat(ui): elevate station drawer dossiers, cards, and interactive showcases`
-6. Commit 6 (`test(portfolio): update E2E suite, refresh 3D OG preview, polish framing, and update docs`) — updated `e2e/workshop.spec.ts`, regenerated `public/og-preview.jpg` (`1200×630` live-rendered 3D dark atelier), applied 4 visual QA micro-polish refinements (`global.css`, `StationDrawer.tsx`, `WorkshopExperience.ts`, `portfolio.ts`), updated `README.md` and `current report.md`, verified with `npm run build` + `5/5` Playwright E2E tests (`0` errors), and pushed directly to `origin/main` with zero unpushed local commits.
+6. `43631c9` — `test(portfolio): update E2E suite, refresh 3D OG preview, polish framing, and update docs`
+7. Overview status typography polish (`style(overview): remove status pill and dots in favor of plain text label`) — replaced the pill container and status/separator dots in `OverviewCard.tsx` with plain text (`Kampala, Uganda — Open to Collaborate`) styled via `.overview-status-label` in `global.css`, verified with `npm run build` (`tsc --noEmit && vite build`), desktop `1440×900` Playwright DOM/screenshot QA (`dotCount: 0`, `pillCount: 0`, `0` console/page errors), and `4/4` targeted Playwright E2E tests (env/hash unit tests, mobile `390×844` & tablet `768×1024` `OverviewCard` expand + zero overflow, and hash deep-linking), and pushed directly to `origin/main`.
 
 ---
 
 ## 6. Known Notes & Next Steps
 
 - **SwiftShader Software WebGL Speed:** Running full-viewport `EffectComposer` + `UnrealBloomPass` + 4× MSAA in headless CPU SwiftShader makes Playwright E2E Test 3 take ~3.8 minutes (handled cleanly via `test.setTimeout(240_000)`), while real GPU browsers render smoothly at 60 FPS.
-- **GitHub Pages Auto-Deploy:** Pushing Commit 6 to `origin/main` triggers `.github/workflows/deploy-pages.yml` automatically for live deployment to `https://jeiso-n.github.io/joel-muganzi-portfolio/`.
+- **GitHub Pages Auto-Deploy:** Pushing to `origin/main` triggers `.github/workflows/deploy-pages.yml` automatically for live deployment to `https://jeiso-n.github.io/joel-muganzi-portfolio/`.
 - **Independent ChatGPT Review:** Ready for independent review against all acceptance criteria.

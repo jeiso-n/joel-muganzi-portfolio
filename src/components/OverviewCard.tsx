@@ -36,10 +36,9 @@ export function OverviewCard({
   return (
     <section className="overview-card" aria-label="Studio introduction">
       <div className="overview-top-row">
-        <div className="overview-status-pill">
-          <span className="overview-status-dot" aria-hidden="true" />
-          <span>{PROFILE.location} · Open to Collaborate</span>
-        </div>
+        <p className="overview-status-label">
+          {PROFILE.location} — Open to Collaborate
+        </p>
 
         <button
           type="button"
